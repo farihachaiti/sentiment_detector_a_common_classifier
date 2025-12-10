@@ -1,0 +1,11 @@
+# Environment variables
+.env
+.env.local
+.env.*
+.venv/*
+!.env.example
+images/*
+models/*
+dataset/*
+output*
+result*
