@@ -226,9 +226,15 @@ def main():
     # Truncate reviews longer than 1024 characters to prevent memory issues
     df["text"] = df["text"].str.slice(0, 512)
     df["label"] = df["overall_sentiment"]
-    label_map = {"Positive": 2, "Negative": 0, "Neutral": 1}
-    df["predicted_label"] = df["classifierResponse2"].map(label_map)
-    df["targeted_label"] = df["label"].map(label_map)
+    #label_map = {"Positive": 1, "Negative": 0, "Neutral": 2}
+    #label_map = {"Sarcastic": 1, "Not_Sarcastic": 0}
+    label_map = {"Humorous": 1, "Not_Humorous": 0}
+    #df["predicted_label"] = df["classifierResponse2"].map(label_map)
+    #df["predicted_label"] = df["classifierResponse_sarcasm"].map(label_map)
+    df["predicted_label"] = df["classifierResponse_humor"].map(label_map)
+    #df["targeted_label"] = df["label"].map(label_map)
+    df["targeted_label"] = df["humor"].map(label_map)
+    #df["targeted_label"] = df["sarcasm"].map(label_map)
     #df["generated_label"] = df["output"]
     # Function to get all valid local image paths from a list of URLsC
     def get_valid_image_paths(urls_str):
@@ -264,7 +270,7 @@ def main():
 
 
     results = []
-    train_df, test_df = train_test_split(df, test_size=0.2, random_state=42)
+    train_df, test_df = train_test_split(df, test_size=0.2687, random_state=42)
     # Process each review
     '''for idx, review in test_df.iterrows():
         try:
@@ -300,8 +306,8 @@ def main():
     if report_df.empty:
         print("No valid predictions available for classification report.")
     else:
-        true_labels = report_df['targeted_label'].astype(int).tolist()
-        predicted_labels = report_df['predicted_label'].astype(int).tolist()
+        true_labels = test_df['targeted_label'].astype(int).tolist()
+        predicted_labels = test_df['predicted_label'].astype(int).tolist()
         print("\nMulti agent Zero-Shot Results:")
         print(classification_report(true_labels, predicted_labels))
     print("\nAll reviews processed successfully!")

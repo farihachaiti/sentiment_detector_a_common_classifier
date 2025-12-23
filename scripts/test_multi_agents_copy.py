@@ -220,7 +220,7 @@ def main():
         try:
             #df = pd.read_csv("dataset/labels.csv", encoding=encoding)[44:45]
             df = pd.read_csv(
-                "dataset/train.tsv",
+                "dataset/dev.tsv",
                 encoding=encoding,
                 sep='\t',  # Specify tab as delimiter
                 header=0,   # Use first line as header

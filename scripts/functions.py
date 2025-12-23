@@ -73,7 +73,7 @@ def safe_is_valid_image(p):
     return is_valid_image(full_path)
 
 
-def extract_classification(response):
+def extract_classification(response, classification_type="humor"):
     # Try multiple patterns to extract the classification
     patterns = [
         r"classification would be '([^']+)'",  # Matches: "classification would be 'Non-Complaint'"
@@ -87,17 +87,48 @@ def extract_classification(response):
         if match:
             classification = match.group(1).strip()
             # Validate it's either 'Complaint' or 'Non-Complaint'
-            if classification.lower() in ['positive', 'negative', 'neutral']:
+            if classification_type == "humor" and classification.lower() in ['humorous', 'not_humorous']:
+                return classification
+            elif classification_type == "sentiment" and classification.lower() in ['positive', 'negative', 'neutral']:
                 return classification
     
     # If no pattern matched, try to find 'Non-Complaint' or 'Complaint' in the text
-    if 'positive' in response.lower():
-        return 'positive'
-    elif 'negative' in response.lower() and 'positive' not in response.lower():
-        return 'negative'
-    elif 'neutral' in response.lower() and 'positive' not in response.lower() and 'negative' not in response.lower():
-        return 'neutral'
-    
+    if classification_type == "sentiment":
+        if 'positive' in response.lower() and 'negative' not in response.lower() and 'neutral' not in response.lower():
+            return 'Positive'
+        elif 'negative' in response.lower() and 'positive' not in response.lower() and 'neutral' not in response.lower():
+            return 'Negative'
+        elif 'neutral' in response.lower() and 'positive' not in response.lower() and 'negative' not in response.lower():
+            return 'Neutral'
+        else:
+            return 'Invalid'
+    elif classification_type == "humor":
+        if 'humorous' in response.lower() and 'not_humorous' not in response.lower():
+            return 'Humorous'
+        elif 'not_humorous' in response.lower():
+            return 'Not_Humorous'
+        else:
+            return 'Invalid'
+    elif classification_type == "sarcasm":
+        if 'sarcastic' in response.lower() and 'not_sarcastic' not in response.lower():
+            return 'Sarcastic'
+        elif 'not_sarcastic' in response.lower():
+            return 'Not_Sarcastic'
+        else:
+            return 'Invalid'
+    elif classification_type == "offense":
+        if 'offensive' in response.lower() and 'not_offensive' not in response.lower():
+            return 'Offensive'
+        elif 'not_offensive' in response.lower():
+            return 'Not_Offensive'
+        else:
+            return 'Invalid'
+    elif classification_type == "motivation":
+        if 'motivational' in response.lower() and 'not_motivational' not in response.lower():
+            return 'Motivational'
+        elif 'not_motivational' in response.lower():
+            return 'Not_Motivational'
+        else:
+            return 'Invalid'
     # Default to 'neutral' if nothing else matches
-    return 'neutral'
-
+    

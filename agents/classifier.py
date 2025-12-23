@@ -14,7 +14,7 @@ from langgraph.prebuilt.interrupt import (
 from langchain_core.runnables import RunnableConfig
 from agents.base_agent import BaseAgent, CustomState
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
-from schemas.prompts import SENTIMENT_CLASSIFIER_PROMPT, SENTIMENT_CLASSIFIER_PROMPT2, HUMOR_CLASSIFIER_PROMPT
+from schemas.prompts import SARCASM_CLASSIFIER_PROMPT, SENTIMENT_CLASSIFIER_PROMPT, SENTIMENT_CLASSIFIER_PROMPT2, SENTIMENT_CLASSIFIER_PROMPT3, HUMOR_CLASSIFIER_PROMPT, OFFENSE_CLASSIFIER_PROMPT, MOTIVATION_CLASSIFIER_PROMPT
 from schemas.role import Role
 from langchain.chat_models import init_chat_model
 from langchain_core.runnables import Runnable
@@ -63,9 +63,15 @@ class ClassifierAgent(BaseAgent):
         if classification_type == "humor_intensity_level":
             self.prompt = HUMOR_INTENSITY_LEVEL_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
         elif classification_type == "sentiment":
-            self.prompt = SENTIMENT_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
+            self.prompt = SENTIMENT_CLASSIFIER_PROMPT3.format(generated_ver=self.generated_ver)
         elif classification_type == "humor":
             self.prompt = HUMOR_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
+        elif classification_type == "sarcasm":
+            self.prompt = SARCASM_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
+        elif classification_type == "offense":
+            self.prompt = OFFENSE_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
+        elif classification_type == "motivation":
+            self.prompt = MOTIVATION_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
         response = self.compile_agent(state)
 
         #print(self.state)           
@@ -210,7 +216,7 @@ class ClassifierAgent(BaseAgent):
                     response_content = str(response_content or "")
                     
                 try:
-                    classification = extract_classification(response_content)
+                    classification = extract_classification(response_content, "sentiment")
                     
                     
                     # Update state with the classification
@@ -362,7 +368,7 @@ class ClassifierAgent(BaseAgent):
                     }
         elif self.classification_type == "humor":
                     
-            if 'Humorous' in classification:
+            if ' Humorous' in classification:
                 self.state["classifierResponse"] = AIMessage(content="Humorous")
                 history = {
                     "history": {
@@ -409,7 +415,7 @@ class ClassifierAgent(BaseAgent):
                     response_content = str(response_content or "")
                     
                 try:
-                    classification = extract_classification(response_content)
+                    classification = extract_classification(response_content, "humor")
                     
                     
                     # Update state with the classification
@@ -438,5 +444,245 @@ class ClassifierAgent(BaseAgent):
                     # Default to Neutral in case of any error
                     return {
                         "next_agent": END,
-                        "content": "Humorous"
+                        "content": "Invalid"
+                    }
+        elif self.classification_type == "sarcasm":
+                    
+            if ' Sarcastic' in classification:
+                self.state["classifierResponse"] = AIMessage(content="Sarcastic")
+                history = {
+                    "history": {
+                        "prompt": [
+                            HumanMessage(content=self.prompt),
+                        ],
+                        "name": "classifier_agent",
+                        "role": Role.CLASSIFIER,
+                        "tools": [],
+                        "messages": AIMessage(content="Sarcastic"),
+                    }   
+                }
+
+    
+                super().add_agent_history("classifier_agent", history)
+                return {
+                    "next_agent": END,
+                    "content": "Sarcastic"
+                }
+
+            elif 'Not_Sarcastic' in classification:
+                self.state["classifierResponse"] = AIMessage(content="Not_Sarcastic")
+                history = {
+                    "history": {
+                        "prompt": [
+                            HumanMessage(content=self.prompt),
+                        ],
+                        "name": "classifier_agent",
+                        "role": Role.CLASSIFIER,
+                        "tools": [],
+                        "messages": AIMessage(content="Not_Sarcastic"),
+                    }   
+                }
+
+    
+                super().add_agent_history("classifier_agent", history)
+                return {
+                    "next_agent": END,
+                    "content": "Not_Sarcastic"
+                }
+            else:
+                # Ensure response_content is a string and not None
+                if not isinstance(response_content, str):
+                    response_content = str(response_content or "")
+                    
+                try:
+                    classification = extract_classification(response_content, "sarcasm")
+                    
+                    
+                    # Update state with the classification
+                
+                    self.state["classifierResponse"] = AIMessage(content=classification)
+                    
+                    # Log history
+                    history = {
+                        "history": {
+                            "prompt": [HumanMessage(content=self.prompt)],
+                            "name": "classifier_agent",
+                            "role": Role.CLASSIFIER,
+                            "tools": [],
+                            "messages": AIMessage(content=classification),
+                        }
+                    }
+                    super().add_agent_history("classifier_agent", history)
+                    
+                    return {
+                        "next_agent": END,
+                        "content": classification
+                    }
+                    
+                except Exception as e:
+                    print(f"Error in classification: {str(e)}")
+                    # Default to Neutral in case of any error
+                    return {
+                        "next_agent": END,
+                        "content": "Invalid"
+                    }
+        elif self.classification_type == "offense":
+                    
+            if ' Offensive' in classification:
+                self.state["classifierResponse"] = AIMessage(content="Offensive")
+                history = {
+                    "history": {
+                        "prompt": [
+                            HumanMessage(content=self.prompt),
+                        ],
+                        "name": "classifier_agent",
+                        "role": Role.CLASSIFIER,
+                        "tools": [],
+                        "messages": AIMessage(content="Offensive"),
+                    }   
+                }
+
+    
+                super().add_agent_history("classifier_agent", history)
+                return {
+                    "next_agent": END,
+                    "content": "Offensive"
+                }
+
+            elif 'Not_Offensive' in classification:
+                self.state["classifierResponse"] = AIMessage(content="Not_Offensive")
+                history = {
+                    "history": {
+                        "prompt": [
+                            HumanMessage(content=self.prompt),
+                        ],
+                        "name": "classifier_agent",
+                        "role": Role.CLASSIFIER,
+                        "tools": [],
+                        "messages": AIMessage(content="Not_Offensive"),
+                    }   
+                }
+
+    
+                super().add_agent_history("classifier_agent", history)
+                return {
+                    "next_agent": END,
+                    "content": "Not_Offensive"
+                }
+            else:
+                # Ensure response_content is a string and not None
+                if not isinstance(response_content, str):
+                    response_content = str(response_content or "")
+                    
+                try:
+                    classification = extract_classification(response_content, "offense")
+                    
+                    
+                    # Update state with the classification
+                
+                    self.state["classifierResponse"] = AIMessage(content=classification)
+                    
+                    # Log history
+                    history = {
+                        "history": {
+                            "prompt": [HumanMessage(content=self.prompt)],
+                            "name": "classifier_agent",
+                            "role": Role.CLASSIFIER,
+                            "tools": [],
+                            "messages": AIMessage(content=classification),
+                        }
+                    }
+                    super().add_agent_history("classifier_agent", history)
+                    
+                    return {
+                        "next_agent": END,
+                        "content": classification
+                    }
+                    
+                except Exception as e:
+                    print(f"Error in classification: {str(e)}")
+                    # Default to Neutral in case of any error
+                    return {
+                        "next_agent": END,
+                        "content": "Invalid"
+                    }
+        elif self.classification_type == "motivation":
+                    
+            if ' Motivational' in classification:
+                self.state["classifierResponse"] = AIMessage(content="Motivational")
+                history = {
+                    "history": {
+                        "prompt": [
+                            HumanMessage(content=self.prompt),
+                        ],
+                        "name": "classifier_agent",
+                        "role": Role.CLASSIFIER,
+                        "tools": [],
+                        "messages": AIMessage(content="Motivational"),
+                    }   
+                }
+
+    
+                super().add_agent_history("classifier_agent", history)
+                return {
+                    "next_agent": END,
+                    "content": "Motivational"
+                }
+
+            elif 'Not_Motivational' in classification:
+                self.state["classifierResponse"] = AIMessage(content="Not_Motivational")
+                history = {
+                    "history": {
+                        "prompt": [
+                            HumanMessage(content=self.prompt),
+                        ],
+                        "name": "classifier_agent",
+                        "role": Role.CLASSIFIER,
+                        "tools": [],
+                        "messages": AIMessage(content="Not_Motivational"),
+                    }   
+                }
+
+    
+                super().add_agent_history("classifier_agent", history)
+                return {
+                    "next_agent": END,
+                    "content": "Not_Motivational"
+                }
+            else:
+                # Ensure response_content is a string and not None
+                if not isinstance(response_content, str):
+                    response_content = str(response_content or "")
+                    
+                try:
+                    classification = extract_classification(response_content, "motivation")
+                    
+                    
+                    # Update state with the classification
+                
+                    self.state["classifierResponse"] = AIMessage(content=classification)
+                    
+                    # Log history
+                    history = {
+                        "history": {
+                            "prompt": [HumanMessage(content=self.prompt)],
+                            "name": "classifier_agent",
+                            "role": Role.CLASSIFIER,
+                            "tools": [],
+                            "messages": AIMessage(content=classification),
+                        }
+                    }
+                    super().add_agent_history("classifier_agent", history)
+                    
+                    return {
+                        "next_agent": END,
+                        "content": classification
+                    }
+                    
+                except Exception as e:
+                    print(f"Error in classification: {str(e)}")
+                    # Default to Neutral in case of any error
+                    return {
+                        "next_agent": END,
+                        "content": "Invalid"
                     }
