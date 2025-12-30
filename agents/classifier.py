@@ -14,7 +14,7 @@ from langgraph.prebuilt.interrupt import (
 from langchain_core.runnables import RunnableConfig
 from agents.base_agent import BaseAgent, CustomState
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
-from schemas.prompts import SARCASM_CLASSIFIER_PROMPT, SENTIMENT_CLASSIFIER_PROMPT, SENTIMENT_CLASSIFIER_PROMPT2, SENTIMENT_CLASSIFIER_PROMPT3, HUMOR_CLASSIFIER_PROMPT, OFFENSE_CLASSIFIER_PROMPT, MOTIVATION_CLASSIFIER_PROMPT
+from schemas.prompts import SENTIMENT_CLASSIFIER_PROMPT4, SENTIMENT_CLASSIFIER_PROMPT6, SARCASM_CLASSIFIER_PROMPT, SENTIMENT_CLASSIFIER_PROMPT, SENTIMENT_CLASSIFIER_PROMPT2, SENTIMENT_CLASSIFIER_PROMPT3, HUMOR_CLASSIFIER_PROMPT, OFFENSE_CLASSIFIER_PROMPT, MOTIVATION_CLASSIFIER_PROMPT
 from schemas.role import Role
 from langchain.chat_models import init_chat_model
 from langchain_core.runnables import Runnable
@@ -63,7 +63,7 @@ class ClassifierAgent(BaseAgent):
         if classification_type == "humor_intensity_level":
             self.prompt = HUMOR_INTENSITY_LEVEL_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
         elif classification_type == "sentiment":
-            self.prompt = SENTIMENT_CLASSIFIER_PROMPT3.format(generated_ver=self.generated_ver)
+            self.prompt = SENTIMENT_CLASSIFIER_PROMPT6.format(generated_ver=self.generated_ver)
         elif classification_type == "humor":
             self.prompt = HUMOR_CLASSIFIER_PROMPT.format(generated_ver=self.generated_ver)
         elif classification_type == "sarcasm":
@@ -145,8 +145,8 @@ class ClassifierAgent(BaseAgent):
         #print("Response: ", response)   
         response_content = response['messages'][1].content if hasattr(response['messages'][1], 'content') else str(response['messages'][1])
         print("Response: ", response['messages'])
-        first_line = response_content.strip().split('\n')[0]  # Get the first line
-        classification = first_line.replace('Response:', '').strip() 
+        classification = response_content.strip().split('Reasoning:')[0].strip() # Get the first line
+        #classification = first_line.replace('Classification:', '').strip() 
         
         if self.classification_type == "sentiment":
             if 'Neutral' in classification:
@@ -245,7 +245,7 @@ class ClassifierAgent(BaseAgent):
                     # Default to Neutral in case of any error
                     return {
                         "next_agent": END,
-                        "content": "Neutral"
+                        "content": "Invalid"
                     }
         elif self.classification_type == "humor_intensity_level":
             if ' Funny' in classification:

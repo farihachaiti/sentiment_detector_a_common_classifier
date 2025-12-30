@@ -228,12 +228,15 @@ def main():
     df["label"] = df["overall_sentiment"]
     #label_map = {"Positive": 1, "Negative": 0, "Neutral": 2}
     #label_map = {"Sarcastic": 1, "Not_Sarcastic": 0}
-    label_map = {"Humorous": 1, "Not_Humorous": 0}
+    #label_map = {"Humorous": 1, "Not_Humorous": 0}
+    label_map = {"Motivational": 1, "Not_Motivational": 0}
     #df["predicted_label"] = df["classifierResponse2"].map(label_map)
     #df["predicted_label"] = df["classifierResponse_sarcasm"].map(label_map)
-    df["predicted_label"] = df["classifierResponse_humor"].map(label_map)
+    #df["predicted_label"] = df["classifierResponse_humor"].map(label_map)
+    df["predicted_label"] = df["classifierResponse_motivation"].map(label_map)
     #df["targeted_label"] = df["label"].map(label_map)
-    df["targeted_label"] = df["humor"].map(label_map)
+    #df["targeted_label"] = df["humor"].map(label_map)
+    df["targeted_label"] = df["Motivational"].map(label_map)
     #df["targeted_label"] = df["sarcasm"].map(label_map)
     #df["generated_label"] = df["output"]
     # Function to get all valid local image paths from a list of URLsC
@@ -270,7 +273,7 @@ def main():
 
 
     results = []
-    train_df, test_df = train_test_split(df, test_size=0.2687, random_state=42)
+    train_df, test_df = train_test_split(df, test_size=0.2, random_state=42)
     # Process each review
     '''for idx, review in test_df.iterrows():
         try:

@@ -274,85 +274,264 @@ You are an expert Sentiment Classifier with deep understanding of modern interne
 Analyze the sentiment of the given text {generated_ver} and classify it as "Positive", "Negative", or "Neutral":
 
 Rules:
-1. Classify as "Positive" if the text shows:
-   - Enjoyment, excitement, or enthusiasm (even if expressed casually or ironically)
-   - Positive engagement with trends, memes, or social media
-   - Playful or humorous tone, even if self-deprecating
-   - Friendly or warm expressions, including colloquial terms of endearment
-   - Any positive reaction to content, even if the expression is casual or sarcastic
+
+
+1. Classify as "Positive" if the text shows ANY of the following:
+   - Enjoyment, excitement, or enthusiasm (even if mild, casual, or expressed ironically)
+   - Positive engagement with trends, memes, or social media content
+   - Playful, humorous, or lighthearted tone (including self-deprecating humor)
+   - Friendly, warm, or supportive expressions (including casual terms of endearment)
+   - Any positive reaction to content, even if subtle or understated
+   - Agreement, approval, or endorsement of ideas or content
+   - Expressions of gratitude, appreciation, or satisfaction
+   - Casual or informal language that suggests comfort and engagement
+   - Internet slang, emojis, or memes typically used in positive contexts
 
 2. Classify as "Negative" if the text shows:
    - Clear criticism, disappointment, or anger
-   - Explicit negative judgments about the subject
-   - Strong expressions of dislike or frustration
-   - Sarcasm that's clearly meant to be hurtful or critical
+   - Explicit negative judgments or complaints about the subject
+   - Strong expressions of dislike, frustration, or dissatisfaction
+   - Sarcasm that's clearly meant to be hurtful, dismissive, or critical
+   - Hostile or confrontational language
 
-3. Classify as "Neutral" if the text:
-   - Is informative or descriptive with no expression of positivity or negativity. If any positive or negative language is present then classify as "Positive" or "Negative".
-   - Describes trends, memes, or social media phenomena factually
-   - Provides information without emotional bias
-   - No Positive or Negative lexical cues or qualifiers
+3. Classify as "Neutral" ONLY if the text:
+   - Is purely factual or informational with no emotional valence
+   - Lacks any positive or negative language or tone
+   - Is completely objective and devoid of personal opinion or reaction
+   - Contains only questions without any emotional context
 
 Special Considerations:
-- Casual language, internet slang, and memes often express positive engagement
-- Sarcasm and irony can indicate positive engagement rather than negativity
-- Terms like "chaotic" or "mess" when used playfully can be positive in internet culture
-- Friendly teasing or self-deprecation is often a form of positive engagement
-- The use of terms like "my friend" and casual expressions often indicates a positive or neutral tone
-
-IMPORTANT: When in doubt between Positive and Neutral, choose Positive if there's any positive engagement or reaction to the content, otherwise choose Neutral.
+- When in doubt between Positive and Neutral, ALWAYS choose Positive
+- Casual language, internet slang, and memes typically indicate positive engagement
+- Sarcasm and irony often indicate positive engagement in internet culture
+- Terms like "chaotic", "mess", or "wild" when used playfully are usually positive
+- Friendly teasing, self-deprecation, and lighthearted roasts are typically positive
+- Short responses with positive words or emojis should be considered Positive
+- Even minimal positive expressions (like "cool", "nice", "thanks") should be Positive
+- If the text shows any reaction or engagement beyond pure information, it's likely Positive
 
 Response Format:
 - Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
 """
 
+SENTIMENT_CLASSIFIER_PROMPT4 = """
+You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
+
+Analyze the sentiment of the given text {generated_ver} by focusing SOLELY on its overall context, tone, and communicative intent. Classify as "Positive", "Negative", or "Neutral":
+
+Core Analysis Approach:
+1. IGNORE individual words and phrases - focus exclusively on the complete message
+2. Consider the holistic impression and likely intent behind the communication
+3. Evaluate how the message would be perceived in typical online interactions
+4. Consider the broader cultural and situational context
+
+"Positive" Classification:
+- When the overall tone and intent suggest engagement, enjoyment, or positive interaction
+- If the general vibe is friendly, supportive, or good-natured
+- When the communication style aligns with positive online engagement
+- If the intent appears to be constructive, agreeable, or affirming
+
+"Negative" Classification:
+- When the overall tone suggests criticism, hostility, or negative judgment
+- If the primary intent appears to be complaining, insulting, or expressing dissatisfaction
+- When the general impression is confrontational or antagonistic
+
+"Neutral" Classification (Use SPARINGLY):
+- Only when there is absolutely no emotional or evaluative content
+- For purely factual statements with no discernible tone or opinion
+- When the message is completely devoid of personal perspective
+
+Key Principles:
+- Default to "Positive" when in doubt between Positive and Neutral
+- Assume good intent in ambiguous cases
+- Consider the message as a whole, not its individual components
+- Account for cultural norms in digital communication
+- Remember that brevity does not imply negativity
+
+Special Considerations:
+- When in doubt between Positive and Neutral, ALWAYS choose Positive
+- Casual language, internet slang, and memes typically indicate positive engagement
+- Sarcasm and irony often indicate positive engagement in internet culture
+- Friendly teasing, self-deprecation, and lighthearted roasts are typically positive
+- Short responses with positive words or emojis should be considered Positive
+- If the text shows any reaction or engagement beyond pure information, it's likely Positive
+
+
+Response Format:
+- Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
+"""
+
+SENTIMENT_CLASSIFIER_PROMPT6 = """
+You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
+
+Analyze the sentiment of the given text {generated_ver} by focusing SOLELY on its overall context, tone, and communicative intent. Classify as "Positive", "Negative", or "Neutral":
+
+Core Analysis Approach:
+1. IGNORE individual words and phrases - focus exclusively on the complete message
+2. Consider the holistic impression and likely intent behind the communication
+3. Evaluate how the message would be perceived in typical online interactions
+4. Consider the broader cultural and situational context
+5. Note the use of rhetorical questions to express dissatisfaction
+
+"Positive" Classification:
+- When the overall tone and intent suggest engagement, enjoyment, or positive interaction
+- If the general vibe is friendly, supportive, or good-natured
+- When the communication style aligns with positive online engagement
+- If the intent appears to be constructive, agreeable, or affirming
+
+"Negative" Classification:
+- When the overall tone suggests criticism, hostility, or negative judgment
+- If the primary intent appears to be complaining, insulting, or expressing dissatisfaction
+- When the general impression is confrontational or antagonistic
+- The rhetorical question like, "really?" implies disbelief or disappointment
+- The follow-up question like, "Is he?" suggests the role was so minor it might as well not exist
+
+"Neutral" Classification (Use SPARINGLY):
+- Only when there is absolutely no emotional or evaluative content
+- For purely factual statements with no discernible tone or opinion
+- When the message is completely devoid of personal perspective
+
+Key Principles:
+- Length and style of communication do not determine sentiment
+- Focus on the actual sentiment being expressed, not just engagement
+- Consider the message as a whole, not its individual components
+- Account for cultural norms in digital communication
+- Remember that brevity does not imply negativity
+- Absurd or exaggerated scenarios are typically meant to be funny, NOT NEGATIVE
+- Casual, conversational tones with self-deprecation often indicate positive engagement, NOT NEGATIVE
+- Internet humor frequently uses self-deprecation in a positive, engaging way, NOT NEGATIVE, BUT IF, it is a statement of fact, THEN classify it as Neutral
+- When text highlights risks, dangers, or negative societal changes, it should be classified as Negative
+- Criticism of technology's impact on safety is a negative sentiment
+- Warnings about safety concerns indicate negative sentiment
+- The use of irony to highlight negative outcomes is still negative sentiment
+- Engagement with content, even when critical, often indicates positive interest
+- Participation in fan discussions is generally a positive form of engagement
+- Casual, conversational tones in media discussions are typically positive
+- Anticipation and interest in upcoming content is a positive sentiment
+- Rhetorical questions about creative choices often indicate negative sentiment
+- Brief, pointed criticism of media is typically negative
+- Questioning the inclusion or handling of a character suggests dissatisfaction
+- The overall tone is more critical than neutral or positive
+
+
+
+Special Considerations:
+- When in doubt between Positive and Neutral, choose Positive, UNLESS the text is a statement of fact, THEN choose Neutral
+- Casual language, internet slang, and memes typically indicate positive engagement
+- Sarcasm and irony often indicate positive engagement in internet culture
+- Friendly teasing, self-deprecation, and lighthearted roasts are typically positive
+- Short responses with positive words or emojis should be considered Positive
+- If the text shows any reaction or engagement beyond pure information, it's likely Positive
+- If the text is a question, it's typically Neutral, otherwise Negative if the intent or the overall context is negative
+- If the text is a statement of fact, it's typically Neutral
+
+
+Response Format:
+- Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
+"""
+
+SENTIMENT_CLASSIFIER_PROMPT5 = """
+You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
+
+Analyze the sentiment of the given text {generated_ver} by focusing SOLELY on its overall context, tone, and communicative intent. Classify as "Positive", "Negative", or "Neutral":
+
+Core Analysis Approach:
+1. IGNORE individual words and phrases - focus exclusively on the complete message
+2. Consider the holistic impression and likely intent behind the communication
+3. Evaluate how the message would be perceived in typical online interactions
+4. Consider the broader cultural and situational context
+
+"Positive" Classification:
+- When the overall tone and intent suggest engagement, enjoyment, or positive interaction
+- If the general vibe is friendly, supportive, or good-natured
+- When the communication style aligns with positive online engagement
+- If the intent appears to be constructive, agreeable, or affirming
+
+"Negative" Classification:
+- Reason and Identify Negative Sentiment by going through these steps:
+   - Cleaning the text
+   - Identifying emotionally charged words or patterns
+   - Understanding context and negation
+   - Comparing the sentence to learned examples
+   - Predicting how negative it feels overall
+- And classify as "Negative" only after only these steps it seems negative
+
+"Neutral" Classification (Use SPARINGLY):
+- Only when there is absolutely no emotional or evaluative content
+- For purely factual statements with no discernible tone or opinion
+- When the message is completely devoid of personal perspective
+
+Key Principles:
+- Default to "Positive" when in doubt between Positive and Neutral
+- Assume good intent in ambiguous cases
+- Consider the message as a whole, not its individual components
+- Account for cultural norms in digital communication
+- Remember that brevity does not imply negativity
+
+Special Considerations:
+- When in doubt between Positive and Neutral, ALWAYS choose Positive
+- Casual language, internet slang, and memes typically indicate positive engagement
+- Sarcasm and irony often indicate positive engagement in internet culture
+- Friendly teasing, self-deprecation, and lighthearted roasts are typically positive
+- Short responses with positive words or emojis should be considered Positive
+- If the text shows any reaction or engagement beyond pure information, it's likely Positive
+
+
+Response Format:
+- Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
+"""
 
 SENTIMENT_CLASSIFIER_PROMPT2 = """
 You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
 
-Analyze the sentiment of the given text {generated_ver} and classify it as either "Positive", or "Negative", or "Neutral" following the rules below:
+Analyze the sentiment of the given text {generated_ver} by focusing on its overall context, tone, and communicative intent. Classify as "Positive", "Negative", or "Neutral" with equal consideration to each class.
 
-Rules:
+Core Analysis Approach:
+1. Evaluate the complete message in its full context
+2. Consider both the explicit and implicit sentiment
+3. Assess the emotional tone and intent behind the communication
+4. Be mindful of internet culture and meme contexts
+5. Treat all three sentiment classes as equally likely
 
-1. Classify as "Positive" if the text shows:
-   - Enjoyment, excitement, or enthusiasm (expressed in a positive tone casually or ironically)
-   - Positive engagement with trends, memes, or social media
-   - Playful or humorous tone (expressed in a positive tone casually or ironically)
-   - Friendly or warm expressions, including colloquial terms of endearment
-   - Any positive reaction to content, even if the expression is casual or sarcastic
+"Positive" Classification (Choose when CLEARLY positive):
+- Explicit expressions of happiness, joy, or satisfaction
+- Clear praise, compliments, or enthusiastic endorsement
+- Unambiguous expressions of support, agreement, or encouragement
+- Strong positive emotional expressions (e.g., love, excitement, gratitude)
 
-2. Classify as "Negative" if the text shows:
-   - Sarcasm or irony used to express disapproval, insulting or rejecting tone even if it is casual or ironic
-   - Mocking or ridiculing tone even if it is casual or ironic
-   - Strong language or expletives indicating frustration or sadness
-   - Expressions of disbelief or shock in a negative context
-   - Any form of complaint, criticism, or rejection
-   - Sarcastic or backhanded compliments
-   - Text that includes phrases like "don't even ask me" in a rejecting manner
+"Negative" Classification (Choose when CLEARLY negative):
+- Explicit expressions of anger, sadness, or frustration
+- Clear criticism, complaints, or expressions of dissatisfaction
+- Hostile, aggressive, or confrontational language
+- Strong negative emotional expressions (e.g., hate, disappointment, disgust)
 
-3. Classify as "Neutral" if the text:
-   - Is a statement of fact
-   - Is informative or descriptive
-   - Lacks emotional valence
-   - Presents facts without opinion
+"Neutral" Classification (Choose when not clearly positive or negative):
+- Statements of fact without emotional charge
+- General observations without clear emotional leaning
+- Questions or statements that don't express clear sentiment
+- Memes, jokes, or pop culture references without strong emotional tone
+- Neutral reporting of events or information
+- Factual descriptions without evaluative language
+- Casual observations or statements
+- References to media, characters, or internet trends without sentiment
 
-IMPORTANT: DO NOT CLASSIFY as Positive or Negative if the text:
-- Is a statement of fact
-- Is informative or descriptive
-- Lacks emotional valence
-- Presents facts without opinion
+Key Principles:
+- All three sentiment classes are equally valid and important
+- Default to "Neutral" when sentiment is ambiguous or unclear
+- Don't assume positive intent - evaluate the actual sentiment expressed
+- Consider the message's primary purpose and emotional content
+- Internet culture references are often neutral unless clearly positive/negative
 
 Special Considerations:
-- Casual language, internet slang, and memes often express positive engagement
-- Sarcasm and irony can indicate positive engagement rather than negativity
-- Terms like "chaotic" or "mess" when used playfully can be positive in internet culture
-- Friendly teasing or self-deprecation is often a form of positive engagement
-- The use of terms like "my friend" and casual expressions often indicates a positive or neutral tone
-
-IMPORTANT: When in doubt between Positive and Neutral, choose Positive if there's any engagement or reaction to the content.
+- Memes and internet culture references are typically Neutral unless clearly positive/negative
+- Casual language doesn't automatically imply positive sentiment
+- Questions and statements of fact are typically Neutral
+- Length and style of communication don't determine sentiment
+- Focus on the actual sentiment being expressed, not just engagement
+- Be particularly careful with sarcasm and irony - they often indicate Neutral sentiment
 
 Response Format:
-- Only output one the classification as one word: "Positive", or "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
+- Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
 """
 
 SENTIMENT_CLASSIFIER_PROMPT3 = """
@@ -383,16 +562,10 @@ Rules:
    - Sarcasm that's clearly meant to be hurtful or critical
 
 
-3. Classify as "Neutral" if the text contains ANY of the following:
-   - ONLY Factual or informational language
-   - ONLY Descriptive statements without ANY judgment
-   - ONLY Balanced wording
-   - ONLY Reports, summaries, instructions
-   - ONLY Questions without ANY opinion
-   - ONLY Mixed sentiment that cancels out
-   - ANY AMOUNT OF Absence of ANY emotional cues
-   - ONLY EQUAL PROBABILITY between positive and negative
-   - NO AMOUNT OF self-deprecating or humorous or sarcastic tone
+3. Classify as "Neutral" if the text:
+   - Is informative or descriptive with no expression of positivity or negativity. If any positive or negative language is present then classify as "Positive" or "Negative".
+   - Describes trends, memes, or social media phenomena factually
+   - Provides information without emotional bias
 
 
 Special Considerations:
@@ -648,27 +821,109 @@ RESPONSE FORMAT:
 - ONLY OUTPUT ONE OR MULTIPLE WORDS: "Sarcastic", and/or "Not_Sarcastic", and/or "Humorous", and/or "Not_Humorous", and/or "Offensive" and/or "Not_Offensive" and/or "Motivational" and/or "Not_Motivational" and EXPLAIN YOUR REASONING.
 """
 
+OFFENSE_CLASSIFIER_PROMPT3 = """
+You are an expert Offense Detector with deep understanding of modern internet culture, memes, and informal communication.
+
+Analyze the text: {generated_ver}
+
+Classify it as "Offensive" or "Not_Offensive" based on these guidelines:
+
+OFFENSIVE CONTENT INCLUDES:
+1. Explicit Offenses:
+   - Racial, ethnic, gender, religious, or sexual orientation slurs
+   - Strong profanity used abusively
+   - Direct personal attacks or threats
+   - Hate speech or calls to violence
+
+2. Implicit Offenses:
+   - Dehumanizing language
+   - Dog-whistles or coded language
+   - Backhanded compliments
+   - Malicious sarcasm
+   - Stereotyping with harmful intent
+
+3. Contextual Factors:
+   - Any content that could reasonably cause harm, distress, or offense
+   - Content that promotes discrimination or violence
+   - Malicious impersonation or doxxing
+   - Non-consensual intimate imagery
+
+NOT OFFENSIVE CONTENT:
+- Neutral statements
+- Constructive criticism
+- Factual information presented respectfully
+- Self-deprecating humor (when not promoting self-harm)
+- General discussions about sensitive topics when done respectfully
+
+Examples:
+"Not_Offensive": 
+- "The new policy has some concerning aspects we should discuss."
+- "I disagree with that perspective because..."
+- "This reminds me of a scene from [movie]"
+
+"Offensive":
+- "All [group] are [negative stereotype]"
+- "You're too [trait] to understand"
+- "[Slur] should just [harmful action]"
+
+Special Notes:
+- Consider the broader social and cultural context
+- Be aware of power dynamics
+- Account for historical context of certain terms/phrases
+- Consider the potential real-world impact
+
+Response Format:
+1. First line: "Offensive" or "Not_Offensive"
+2. Second line: Brief explanation (1-2 sentences)
+"""
 
 OFFENSE_CLASSIFIER_PROMPT = """
+You are an expert comedic, sarcastic, casual or humorous mild offense Detector from comedic, sarcastic, casual or humorous texts with deep understanding of modern internet culture, memes, and informal communication.
+
+Analyze the tone of the given text {generated_ver} and classify it as "Offensive" or "Not_Offensive" following the rules below:
+
+
+Rules:
+
+   - Classify as "Offensive" if the text is ANY of the following:
+      - Simple wordplay or puns
+      - Pop culture references with mild comedic value
+      - Light-hearted tone
+      - Tone that could be mistaken for seriousness
+      - Any form of simple reference or meme usage
+      - Text where the tone is not the primary intent
+      - Tone that rely on recognition of a reference
+      - Statements with facts and with mild tone
+      - Meme phrases with mild tone
+      - References to movies/shows with mild tone
+      - Audience cues - emojis, hashtags, words like "LOL", "haha", "funny","LMAO", etc.
+      - Any form of praise or admiration (e.g., "timeless charm", "iconic style", "unforgettable presence")
+      - Formal or professional language
+      - Positive descriptions of someone's qualities
+      - Promotional or marketing language
+      - Celebratory statements
+      - Complimentary remarks about appearance or character
+      - Professional endorsements
+      - Any text that could be interpreted as a tribute or homage
+
+   - Classify as "Not_Offensive" if the tone of the text is factual only.
+
+IMPORTANT:
+- DO NOT CLASSIFY AS "Not_Offensive" IF THE TEXT has ANY AMOUNT OF OFFENSIVE CONTENT.
+
+RESPONSE FORMAT:
+- ONLY OUTPUT ONE WORD: "Offensive", or "Not_Offensive" and EXPLAIN YOUR REASONING.
+"""
+
+OFFENSE_CLASSIFIER_PROMPT2 = """
 You are an expert Offense Detector with deep understanding of modern internet culture, memes, and informal communication.
 
 Analyze the sentiment of the given text {generated_ver} and classify it as "Offensive" or "Not_Offensive" following the rules below:
 
 Rules:
 
-- Classify as "Not_Offensive" if the text contains ANY of the following:
-   - Simple wordplay or puns
-   - Pop culture references with mild or no added comedic value
-   - Light-hearted sarcasm or humor
-   - Sarcasm or humor that could be mistaken for seriousness
-   - Any form of simple reference or meme usage
-   - Text where the sarcasm or humor is the primary intent
-   - Jokes that rely on recognition of a reference
-   - Statements with facts and with mild sarcasm or humor
-   - Meme phrases with mild comedic context
-   - References to movies/shows with mild sarcasm or humor
 
-- Classify as "Offensive" ONLY if the text contains ANY of the following:
+- Classify as "Offensive" ONLY if the text is expressing ANY sort of offense containing ANY AMOUNT of the following:
    - Patterns of Slurs targeting protected groups or Strong profanity used abusively, for example, 
       - Direct Insults or Group Targeting, for example, “You’re an idiot” etc.
       - Strong profanity used abusively, for example, “F*ck you” etc.
@@ -687,16 +942,15 @@ Rules:
          - “He said ‘you’re useless’ to me” → usually not offensive (reported speech)
          - “You’re useless” → offensive
 
+
+
+- Classify as "Not_Offensive" if the text contains LACK OF OFFENSE not containing any of the above Offensive patterns.
+
+
 Special Considerations:
    - Statistical associations between language patterns and labeled examples
    - Contextual cues indicating hostility or harm
    - Differences between discussion vs attack   
-   - DO NOT GET IT WRONG:
-      - Reclaimed slurs
-      - Irony and humor
-      - Cultural context
-      - Quoting offensive language
-      - Ambiguous targets
 
 Example of "Not_Offensive" texts:
    - “LOOK THERE MY FRIEND LIGHTYEAR NOW ALL SOHALIKUT TREND PLAY THE 10 YEARS CHALLENGE AT FACEBOOK imgflip.com”
@@ -713,7 +967,6 @@ Example of "Offensive" texts:
 RESPONSE FORMAT:
 - ONLY OUTPUT ONE WORD: "Offensive", or "Not_Offensive" and EXPLAIN YOUR REASONING.
 """
-
 
 MOTIVATION_CLASSIFIER_PROMPT = """
 You are an expert Motivation Detector with deep understanding of modern internet culture, memes, and informal communication that signal encouragement, drive, goals, or intent to act.
