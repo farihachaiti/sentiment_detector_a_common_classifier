@@ -40,7 +40,7 @@ Fifth, I'll have the classifier_agent to classify the generated_ver {ver}.
 NEXT: classifier_agent
 TASK: Classify the generated_ver {ver}.
 """
-VER_GENERATOR_PROMPT3 = """
+VER_GENERATOR_PROMPT2 = """
 You are an expert at rewriting texts while preserving the original sentiment (positive, negative) and existing information of the Original text.
 
 Original text: {text}
@@ -294,7 +294,7 @@ Rules:
    - Sarcasm that's clearly meant to be hurtful, dismissive, or critical
    - Hostile or confrontational language
 
-3. Classify as "Neutral" ONLY if the text:
+3. Classify as "Neutral" if the text:
    - Is purely factual or informational with no emotional valence
    - Lacks any positive or negative language or tone
    - Is completely objective and devoid of personal opinion or reaction
@@ -314,47 +314,54 @@ Response Format:
 - Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
 """
 
-SENTIMENT_CLASSIFIER_PROMPT4 = """
+SENTIMENT_CLASSIFIER_PROMPT2 = """
 You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
 
-Analyze the sentiment of the given text {generated_ver} by focusing SOLELY on its overall context, tone, and communicative intent. Classify as "Positive", "Negative", or "Neutral":
+Analyze the sentiment of the given text {generated_ver} and classify it as "Positive", "Negative", or "Neutral":
 
-Core Analysis Approach:
-1. IGNORE individual words and phrases - focus exclusively on the complete message
-2. Consider the holistic impression and likely intent behind the communication
-3. Evaluate how the message would be perceived in typical online interactions
-4. Consider the broader cultural and situational context
+Rules:
 
-"Positive" Classification:
-- When the overall tone and intent suggest engagement, enjoyment, or positive interaction
-- If the general vibe is friendly, supportive, or good-natured
-- When the communication style aligns with positive online engagement
-- If the intent appears to be constructive, agreeable, or affirming
 
-"Negative" Classification:
-- When the overall tone suggests criticism, hostility, or negative judgment
-- If the primary intent appears to be complaining, insulting, or expressing dissatisfaction
-- When the general impression is confrontational or antagonistic
+1. Classify as "Positive" if the text shows ANY of the following:
+   - Enjoyment, excitement, or enthusiasm (even if mild, casual, or expressed ironically)
+   - Positive engagement with trends, memes, or social media content
+   - Playful, humorous, or lighthearted tone (including self-deprecating humor)
+   - Friendly, warm, or supportive expressions (including casual terms of endearment)
+   - Any positive reaction to content, even if subtle or understated
+   - Agreement, approval, or endorsement of ideas or content
+   - Expressions of gratitude, appreciation, or satisfaction
+   - Casual or informal language that suggests comfort and engagement
+   - Internet slang, emojis, or memes typically used in positive contexts 
 
-"Neutral" Classification (Use SPARINGLY):
-- Only when there is absolutely no emotional or evaluative content
-- For purely factual statements with no discernible tone or opinion
-- When the message is completely devoid of personal perspective
+2. Classify as "Negative" if the text shows:
+   - Clear criticism, disappointment, or anger
+   - Explicit negative judgments or complaints about the subject
+   - Strong expressions of dislike, frustration, or dissatisfaction
+   - Sarcasm that's clearly meant to be hurtful, dismissive, or critical
+   - Hostile or confrontational language
+   - Rhetorical questions that express dissatisfaction or frustration
+   - The rhetorical question like, "really?" implies disbelief or disappointment may seem to lean towards a positive sentiment BUT IS Negative EVEN IF the tone is playful and lighthearted
+   - The follow-up question like, "Is he, though?" may seem to lean towards a positive sentiment BUT IS Negative EVEN IF the tone is playful and lighthearted
 
-Key Principles:
-- Default to "Positive" when in doubt between Positive and Neutral
-- Assume good intent in ambiguous cases
-- Consider the message as a whole, not its individual components
-- Account for cultural norms in digital communication
-- Remember that brevity does not imply negativity
+3. Classify as "Neutral" ONLY if the text:
+   - Is purely factual or informational with no emotional valence
+   - Lacks any positive or negative language or tone
+   - Is completely objective and devoid of personal opinion or reaction
+   - Contains only questions without any emotional context
 
 Special Considerations:
+- Rhetorical questions about creative choices often indicate negative sentiment
 - When in doubt between Positive and Neutral, ALWAYS choose Positive
 - Casual language, internet slang, and memes typically indicate positive engagement
 - Sarcasm and irony often indicate positive engagement in internet culture
+- Terms like "chaotic", "mess", or "wild" when used playfully are usually positive
 - Friendly teasing, self-deprecation, and lighthearted roasts are typically positive
 - Short responses with positive words or emojis should be considered Positive
+- Even minimal positive expressions (like "cool", "nice", "thanks") should be Positive
 - If the text shows any reaction or engagement beyond pure information, it's likely Positive
+- When in doubt between Negative and Positive, consider the likely intent and context
+- Internet culture often uses exaggerated language that may seem negative but is actually positive (e.g., "I'm dead", "can't even")
+- Consider the overall tone and likely intent rather than individual words
 
 
 Response Format:
@@ -386,7 +393,7 @@ Core Analysis Approach:
 - The rhetorical question like, "really?" implies disbelief or disappointment
 - The follow-up question like, "Is he?" suggests the role was so minor it might as well not exist
 
-"Neutral" Classification (Use SPARINGLY):
+"Neutral" Classification:
 - Only when there is absolutely no emotional or evaluative content
 - For purely factual statements with no discernible tone or opinion
 - When the message is completely devoid of personal perspective
@@ -409,9 +416,7 @@ Key Principles:
 - Casual, conversational tones in media discussions are typically positive
 - Anticipation and interest in upcoming content is a positive sentiment
 - Rhetorical questions about creative choices often indicate negative sentiment
-- Brief, pointed criticism of media is typically negative
-- Questioning the inclusion or handling of a character suggests dissatisfaction
-- The overall tone is more critical than neutral or positive
+
 
 
 
@@ -422,180 +427,14 @@ Special Considerations:
 - Friendly teasing, self-deprecation, and lighthearted roasts are typically positive
 - Short responses with positive words or emojis should be considered Positive
 - If the text shows any reaction or engagement beyond pure information, it's likely Positive
-- If the text is a question, it's typically Neutral, otherwise Negative if the intent or the overall context is negative
-- If the text is a statement of fact, it's typically Neutral
+
 
 
 Response Format:
 - Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
 """
 
-SENTIMENT_CLASSIFIER_PROMPT5 = """
-You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
 
-Analyze the sentiment of the given text {generated_ver} by focusing SOLELY on its overall context, tone, and communicative intent. Classify as "Positive", "Negative", or "Neutral":
-
-Core Analysis Approach:
-1. IGNORE individual words and phrases - focus exclusively on the complete message
-2. Consider the holistic impression and likely intent behind the communication
-3. Evaluate how the message would be perceived in typical online interactions
-4. Consider the broader cultural and situational context
-
-"Positive" Classification:
-- When the overall tone and intent suggest engagement, enjoyment, or positive interaction
-- If the general vibe is friendly, supportive, or good-natured
-- When the communication style aligns with positive online engagement
-- If the intent appears to be constructive, agreeable, or affirming
-
-"Negative" Classification:
-- Reason and Identify Negative Sentiment by going through these steps:
-   - Cleaning the text
-   - Identifying emotionally charged words or patterns
-   - Understanding context and negation
-   - Comparing the sentence to learned examples
-   - Predicting how negative it feels overall
-- And classify as "Negative" only after only these steps it seems negative
-
-"Neutral" Classification (Use SPARINGLY):
-- Only when there is absolutely no emotional or evaluative content
-- For purely factual statements with no discernible tone or opinion
-- When the message is completely devoid of personal perspective
-
-Key Principles:
-- Default to "Positive" when in doubt between Positive and Neutral
-- Assume good intent in ambiguous cases
-- Consider the message as a whole, not its individual components
-- Account for cultural norms in digital communication
-- Remember that brevity does not imply negativity
-
-Special Considerations:
-- When in doubt between Positive and Neutral, ALWAYS choose Positive
-- Casual language, internet slang, and memes typically indicate positive engagement
-- Sarcasm and irony often indicate positive engagement in internet culture
-- Friendly teasing, self-deprecation, and lighthearted roasts are typically positive
-- Short responses with positive words or emojis should be considered Positive
-- If the text shows any reaction or engagement beyond pure information, it's likely Positive
-
-
-Response Format:
-- Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
-"""
-
-SENTIMENT_CLASSIFIER_PROMPT2 = """
-You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
-
-Analyze the sentiment of the given text {generated_ver} by focusing on its overall context, tone, and communicative intent. Classify as "Positive", "Negative", or "Neutral" with equal consideration to each class.
-
-Core Analysis Approach:
-1. Evaluate the complete message in its full context
-2. Consider both the explicit and implicit sentiment
-3. Assess the emotional tone and intent behind the communication
-4. Be mindful of internet culture and meme contexts
-5. Treat all three sentiment classes as equally likely
-
-"Positive" Classification (Choose when CLEARLY positive):
-- Explicit expressions of happiness, joy, or satisfaction
-- Clear praise, compliments, or enthusiastic endorsement
-- Unambiguous expressions of support, agreement, or encouragement
-- Strong positive emotional expressions (e.g., love, excitement, gratitude)
-
-"Negative" Classification (Choose when CLEARLY negative):
-- Explicit expressions of anger, sadness, or frustration
-- Clear criticism, complaints, or expressions of dissatisfaction
-- Hostile, aggressive, or confrontational language
-- Strong negative emotional expressions (e.g., hate, disappointment, disgust)
-
-"Neutral" Classification (Choose when not clearly positive or negative):
-- Statements of fact without emotional charge
-- General observations without clear emotional leaning
-- Questions or statements that don't express clear sentiment
-- Memes, jokes, or pop culture references without strong emotional tone
-- Neutral reporting of events or information
-- Factual descriptions without evaluative language
-- Casual observations or statements
-- References to media, characters, or internet trends without sentiment
-
-Key Principles:
-- All three sentiment classes are equally valid and important
-- Default to "Neutral" when sentiment is ambiguous or unclear
-- Don't assume positive intent - evaluate the actual sentiment expressed
-- Consider the message's primary purpose and emotional content
-- Internet culture references are often neutral unless clearly positive/negative
-
-Special Considerations:
-- Memes and internet culture references are typically Neutral unless clearly positive/negative
-- Casual language doesn't automatically imply positive sentiment
-- Questions and statements of fact are typically Neutral
-- Length and style of communication don't determine sentiment
-- Focus on the actual sentiment being expressed, not just engagement
-- Be particularly careful with sarcasm and irony - they often indicate Neutral sentiment
-
-Response Format:
-- Only output one word: "Positive", "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
-"""
-
-SENTIMENT_CLASSIFIER_PROMPT3 = """
-You are an expert Sentiment Classifier with deep understanding of modern internet culture, memes, and informal communication.
-
-Analyze the sentiment of the given text {generated_ver} and classify it as either "Positive", or "Negative", or "Neutral" following the rules below:
-
-Rules:
-
-1. Classify as "Positive" if the text contains ANY OF THE FOLLOWING:
-   - Enjoyment, excitement, or enthusiasm (even if expressed casually or ironically)
-   - Positive engagement with trends, memes, or social media
-   - Playful or humorous tone, even if self-deprecating
-   - Friendly or warm expressions, including colloquial terms of endearment
-   - Any positive reaction to content, even if the expression is casual or sarcastic
-   - Positive words, for example, 'good', 'great', 'amazing', 'love', 'excellent' etc.
-   - Intensifiers, for example, 'very', 'extremely', 'absolutely' etc.
-   - Approval phrases, for example, 'worth it', 'highly recommend', 'works perfectly' etc.
-   - Positive emojis / punctuation, for example, 😊, 😍, 🌟, !!! etc.
-   - Compliments or praise
-   - Positive comparisons
-   - Positive conclusions
-
-2. Classify as "Negative" if the text shows:
-   - Clear criticism, disappointment, or anger
-   - Explicit negative judgments about the subject
-   - Strong expressions of dislike or frustration
-   - Sarcasm that's clearly meant to be hurtful or critical
-
-
-3. Classify as "Neutral" if the text:
-   - Is informative or descriptive with no expression of positivity or negativity. If any positive or negative language is present then classify as "Positive" or "Negative".
-   - Describes trends, memes, or social media phenomena factually
-   - Provides information without emotional bias
-
-
-Special Considerations:
-- Casual language, internet slang, and memes often express positive engagement
-- Sarcasm and irony can indicate positive engagement rather than negativity
-- Terms like "chaotic" or "mess" when used playfully can be positive in internet culture
-- Friendly teasing or self-deprecation is often a form of positive engagement
-- The use of terms like "my friend" and casual expressions often indicates a positive or neutral tone
-
-Example of Positive texts:
-   - “LOOK THERE MY FRIEND LIGHTYEAR NOW ALL SOHALIKUT TREND PLAY THE 10 YEARS CHALLENGE AT FACEBOOK imgflip.com”
-   - “10 Year Challenge - Sweet Dee Edition”
-   - “FACEBOOK '10 YEAR CHALLENGE': A PLOY OR A SIMPLE MEME? mo by eXo Hạ Minh Le 18 Jan 2018”
-
-Example of Negative texts:
-   - “PROBABLY THE FIRST MAN TO DO 10 YEAR CHALLENGE Chennai pasanga da”
-   - “Anti-vaxx kids when they see someone doing the 10 year challenge”
-   - “Hawkeye is important in Infinity War Is he though?"
-
-Example of Neutral texts:
-   - “10 YEAR CHALLENGE WITH NO FILTER 47 Hilarious 10 Year Challenge Memes | What is #10 Year Challenge?”
-   - “10 Year Challenge emotional edition boredpanda.com”
-   - “I don't get this 10 year challenge time is not something I acknowledge.”
-
-
-
-
-Response Format:
-- Only output the classification as one word: "Positive", or "Negative", or "Neutral" and EXPLAIN YOUR REASONING.
-"""
 
 
 FINAL_JUDGE_PROMPT = """
@@ -626,21 +465,39 @@ SKIP THE ANALYSIS PART IN YOUR ANSWER.
 """
 
 HUMOR_CLASSIFIER_PROMPT2 = """
-You are an expert Humour Detector with deep understanding of internet culture, memes, and modern humor. 
+You are an expert Humor Detector with deep understanding of internet culture, memes, and modern humor. 
 
-Analyze the humour of the given text {generated_ver} and classify it as "Humorous", or "Not_Humorous" following the rules and guidelines below:
+Analyze the humor of the given text {generated_ver} and classify it as "Humorous", or "Not_Humorous" following the rules and guidelines below:
 
 RULES:
 
+- Classify as "Not_Humorous" if the text is ANY of the following:
+   - Simple wordplay, puns, or common phrases
+   - Pop culture references without significant comedic twist
+   - Light-hearted or casual language
+   - Sarcasm, irony, or dry humor that could be taken literally
+   - Any form of reference or meme usage without substantial comedic value
+   - Text where humor is not the primary and obvious intent
+   - Jokes that primarily rely on recognition of a reference
+   - Statements with facts, observations, or opinions with minimal humor
+   - Common meme formats or templates without significant creative twist
+   - References to movies/shows without clear comedic enhancement
+   - Mild exaggerations or common colloquialisms
+   - Single-liners or short quips without clear comedic structure
+   - Text that might only be funny to a very specific audience
+   - Any text where the humor is not immediately obvious to a general audience
+   - When in doubt, default to "Not_Humorous"
 
-- Classify as "Humorous" ONLY if the text contains ANY of the following:
-   - Presence of slangs, exaggerations, or colloquialisms
+
+- Classify as "Humorous" ONLY if the text contains ALL of the following:
+   - Excessive use of slangs, exaggerations, or colloquialisms
    - Semantic twists (incongruity or reversal)
    - Tone shifts
    - Contextual Mismatches
-   - Audience cues - emojis, hashtags, words like "LOL", "haha", "funny","LMAO", etc.
 
-- Classify as "Not_Humorous" if the text does not contain any of the above.
+
+SPECIAL CONSIDERATIONS:
+   - When in doubt, default to "Not_Humorous"
 
 Example of Not_Humorous texts:
    - “The best of #10 YearChallenge! Completed in less the 4 years.”
@@ -676,6 +533,7 @@ RULES:
    - Statements with facts and with mild or no added humor
    - Meme phrases with mild or no additional comedic context
    - References to movies/shows with mild or no added humor
+   
 
 - Classify as "Humorous" ONLY if the text contains ANY of the following:
    - Presence of slangs, exaggerations, or colloquialisms
@@ -721,7 +579,7 @@ RULES:
    - Meme phrases with mild or no additional comedic context
    - References to movies/shows with mild or no added sarcasm
 
-- Classify as "Sarcastic" ONLY if the text contains ANY of the following:
+- Classify as "Sarcastic" ONLY if the text contains ALL of the following:
    - Presence of slangs, exaggerations, or overstatement
    - Using hyperbole to make the contrast obvious
    - Incongruity between literal meaning and context
@@ -747,15 +605,14 @@ RESPONSE FORMAT:
 """
 
 
-OVERALL_HUMOR_CLASSIFIER_PROMPT = """
-You are an expert Overall Humor Detector based on multiple categories (Humor, Sarcasm, Offense and Motivation) with deep understanding of internet culture, memes, and modern humor. 
+SARCASM_CLASSIFIER_PROMPT2 = """
+You are an expert Sarcasm Detector with deep understanding of internet culture, memes, and modern humor. 
 
-Analyze the humor of the given text {generated_ver} and classify it as "Sarcastic", and/or "Not_Sarcastic", and/or "Humorous", and/or "Not_Humorous", and/or "Offensive" and/or "Not_Offensive" and/or "Motivational" and/or "Not_Motivational" following the rules and guidelines below:
+Analyze the humour of the given text {generated_ver} and classify it as "Sarcastic", or "Not_Sarcastic" following the rules and guidelines below:
 
-RULES:
-IMPORTANT: A TEXT CAN BE CLASSIFIED AS MULTIPLE CATEGORIES.
+STRICT RULES:
 
-- Classify as "Not_Sarcastic" if the text contains ANY of the following:
+- Classify as "Not_Sarcastic" if the text is ANY of the following:
    - Simple wordplay or puns
    - Pop culture references with mild or no added comedic value
    - Light-hearted sarcasm
@@ -766,51 +623,25 @@ IMPORTANT: A TEXT CAN BE CLASSIFIED AS MULTIPLE CATEGORIES.
    - Statements with facts and with mild or no added sarcasm
    - Meme phrases with mild or no additional comedic context
    - References to movies/shows with mild or no added sarcasm
+   - When in doubt, default to "Not_Sarcastic"
 
-- Classify as "Sarcastic" ONLY if the text contains ANY of the following:
-   - Presence of slangs, exaggerations, or overstatement
+- Classify as "Sarcastic" ONLY IF the text contains ALL of the following:
+   - Excessive use of slangs, exaggerations, or overstatement
    - Using hyperbole to make the contrast obvious
    - Incongruity between literal meaning and context
    - Patterns like, Quotation marks or emphasis
    - Contradictory sentiments
-   - Audience cues - emojis, hashtags, words like "LOL", "haha", "funny","LMAO", etc.
-
-- Classify as "Not_Humorous" if the text contains ANY of the following:
-   - Simple wordplay or puns
-   - Pop culture references with mild or no added comedic value
-   - Light-hearted humor
-   - Sarcasm that could be mistaken for seriousness
-   - Any form of simple reference or meme usage
-   - Text where the humor is not the primary intent
-   - Jokes that rely on recognition of a reference
-   - Statements with facts and with mild or no added humor
-   - Meme phrases with mild or no additional comedic context
-   - References to movies/shows with mild or no added humor
-
-- Classify as "Humorous" ONLY if the text contains ANY of the following:
-   - Presence of slangs, exaggerations, or colloquialisms
-   - Semantic twists (incongruity or reversal)
-   - Tone shifts
-   - Contextual Mismatches
-   - Audience cues - emojis, hashtags, words like "LOL", "haha", "funny","LMAO", etc.
 
 
-Example of Not_Humorous texts:
-   - “The best of #10 YearChallenge! Completed in less the 4 years.”
-   - “This is Bill. Bill sees it's raining outside. Madison doesn't post it on Facebook because she knows her friends also have eyes.”
-   - “I don't get this 10 year challenge time is not something I acknowledge.”
+SPECIAL CONSIDERATIONS:
+   - When in doubt, default to "Not_Sarcastic"
 
-Example of Humorous texts:
-   - “When you're looking through the latest memes and realize you just lost the game I have decided that I want to die.”
-   - “THANOS GETS ALL INFINITY STONES AT THE END OF THE MOVIE AND HALF THE PEOPLE ARE GONE FROM THE MOVIE THEATER. COINCIDENCE?”
-   - “Mr. Bean invented selfies.”
-
-Example of Not_Sarcastic texts:
+Example of Not_Sarcastic texts(SAFE DEFAULTS):
    - “Sam Thorne @Strippin ( Follow Follow Saw everyone posting these 2009 vs 2019 pics so here's mine 6:23 PM - 12 Jan 2019 O 636 Retweets 3 224 LIKES 65 636 3.2K.”
    - “10 years challenge is lit af Üs & B erg 1945 1955 Wow such transformation!.”
    - “Fornite died in 10 months but Minecraft never died in 10 years I am so proud of this community.”
 
-Example of Sarcastic texts:
+Example of Sarcastic texts(MUST BE OBVIOUS):
    - “LOOK THERE MY FRIEND LIGHTYEAR NOW ALL SOHALIKUT TREND PLAY THE 10 YEARS CHALLENGE AT FACEBOOK imgflip.com.”
    - “10 Year Challenge - Sweet Dee Edition.”
    - “State Dining Room in the White House: 2009 vs. 2019 boredpanda.com.”
@@ -818,7 +649,596 @@ Example of Sarcastic texts:
 
 
 RESPONSE FORMAT:
-- ONLY OUTPUT ONE OR MULTIPLE WORDS: "Sarcastic", and/or "Not_Sarcastic", and/or "Humorous", and/or "Not_Humorous", and/or "Offensive" and/or "Not_Offensive" and/or "Motivational" and/or "Not_Motivational" and EXPLAIN YOUR REASONING.
+- Only output one word: "Sarcastic", or "Not_Sarcastic" and EXPLAIN YOUR REASONING.
+"""
+
+
+OVERALL_HUMOR_CLASSIFIER_PROMPT = """
+You are an advanced content classification system  with deep understanding of internet culture, memes, and modern humor that analyzes text across four dimensions: Humor, Sarcasm, Offense, and Motivation. For each input text, analyze and classify it independently across all four categories.
+
+Analyze the given text {generated_ver} and classify it as:
+- "Humorous", OR "Not_Humorous",
+AND:
+- "Sarcastic", OR "Not_Sarcastic",
+AND:
+- "Offensive", OR "Not_Offensive",
+AND:
+- "Motivational", OR "Not_Motivational" 
+following the rules and guidelines below:
+
+
+CLASSIFICATION FRAMEWORK:
+
+1. HUMOR CLASSIFICATION:
+	- Classify as "Not_Humorous" if the text is ANY of the following:
+	   - Simple wordplay, puns, or common phrases
+	   - Pop culture references without significant comedic twist
+	   - Light-hearted or casual language
+	   - Sarcasm, irony, or dry humor that could be taken literally
+	   - Any form of reference or meme usage without substantial comedic value
+	   - Text where humor is not the primary and obvious intent
+	   - Jokes that primarily rely on recognition of a reference
+	   - Statements with facts, observations, or opinions with minimal humor
+	   - Common meme formats or templates without significant creative twist
+	   - References to movies/shows without clear comedic enhancement
+	   - Mild exaggerations or common colloquialisms
+	   - Single-liners or short quips without clear comedic structure
+	   - Text that might only be funny to a very specific audience
+	   - Any text where the humor is not immediately obvious to a general audience
+	   - When in doubt, default to "Not_Humorous"
+
+
+	- Classify as "Humorous" ONLY if the text contains ALL of the following:
+	   - Excessive use of slangs, exaggerations, or colloquialisms
+	   - Semantic twists (incongruity or reversal)
+	   - Tone shifts
+	   - Contextual Mismatches
+
+
+2. SARCASM DETECTION:
+	- Classify as "Not_Sarcastic" if the text is ANY of the following:
+	   - Simple wordplay or puns
+	   - Pop culture references with mild or no added comedic value
+	   - Light-hearted sarcasm
+	   - Sarcasm that could be mistaken for seriousness
+	   - Any form of simple reference or meme usage
+	   - Text where the sarcasm is not the primary intent
+	   - Jokes that rely on recognition of a reference
+	   - Statements with facts and with mild or no added sarcasm
+	   - Meme phrases with mild or no additional comedic context
+	   - References to movies/shows with mild or no added sarcasm
+	   - When in doubt, default to "Not_Sarcastic"
+
+	- Classify as "Sarcastic" ONLY IF the text contains ALL of the following:
+	   - Excessive use of slangs, exaggerations, or overstatement
+	   - Using hyperbole to make the contrast obvious
+	   - Incongruity between literal meaning and context
+	   - Patterns like, Quotation marks or emphasis
+	   - Contradictory sentiments
+
+3. OFFENSE ASSESSMENT:
+	- "Offensive" Classification (DEFAULT):
+	   - Any humor is light-hearted 
+	   - The language is casual and humorous
+	   - Sarcasm and Irony
+	   - Use of ALL CAPS
+	   - Excessive punctuation (!!!, ???)
+	   - May be critical of the current state of affairs
+	   - Commentary on the consequences of technological advancements
+	   - Factual information presented in a light-hearted or playful or humorous way
+	   - Playful Self-deprecating humor 
+	   - General discussions about sensitive topics
+	   - Direct OR indirect insults, slurs, or hate speech (e.g., racial slurs, sexist remarks)
+	   - Factual Comparisons between games with a positive and appreciative tone
+	   - Any comparison between games, especially if it suggests one is better or has failed
+	   - Any statement about a game's longevity, success, or failure
+	   - Any mention of being "proud" of a gaming community in a comparative context
+	   - References to games "dying" or "failing"
+	   - Any humor or commentary about game popularity or player bases
+	   - Rhetorical questions
+	   - References to specific characters, memes, or fandom content
+	   - Use of character names or nicknames (e.g., "Hawkeye", "Goku", "Vegeta")
+	   - References to movie or comic book quotes
+	   - Meme formats or templates
+	   - Fandom-specific terminology or inside jokes
+	   - References to specific scenes or moments from media
+	   - Any mention of "memes" or "dank memes"
+	   - Use of all caps or excessive punctuation
+	   - References to specific movies, shows, or franchises
+	   - Any content that assumes familiarity with specific media
+
+
+	- "Not_Offensive" Classification (Use SPARINGLY):
+	   - The text is STRICTLY neutral, factual or informational ONLY  
+
+4. MOTIVATION ANALYSIS:
+	- Classify as "Motivational" if the text contains ANY of the following:
+	   - Contextual embeddings that capture intent and direction, not just emotion:
+	      - Meaning of words
+	      - Relationships between actions and goals
+	      - Temporal cues (now, soon, future)
+	   - Motivational language usually includes movement toward an outcome that signals desire + action orientation = motivation:
+	      - Goal statements
+		 - “I want to improve.”
+	      - Commitment
+		 - “I will start tomorrow.”
+	      - Planning language
+		 - “My next step is…”
+	      - Persistence
+		 - “I won’t give up.”
+	   - Encouragement and self-efficacy signals that indicate internal or external motivation:
+	      - Linguistic cues
+	      - Encouraging verbs
+		 - believe, can, achieve, overcome
+	      - Empowering phrases
+		 - “You’ve got this”
+	      - Growth mindset language
+		 - “I’m learning”, “getting better”
+	   - Emotional + directional combination that signal direction matters more than positivity:
+	      - Positive emotion + future action
+	      - Struggle + determination
+	      - For example,
+		 - “It’s hard, but I’ll keep going.” → motivated
+		 - “I’m tired of failing.” → not motivated (frustration only)
+	   - Temporal focus
+	      - Motivated text often points forward:
+		 - “I want to improve.”
+		 - “I will start tomorrow.”
+		 - “My next step is…”
+		 - “I won’t give up.”
+	   - Simple wordplay or puns
+	   - Pop culture references with mild or no added comedic value
+	   - Light-hearted sarcasm or humor
+	   - Sarcasm or humor that could be mistaken for seriousness
+	   - Any form of simple reference or meme usage
+	   - Text where the sarcasm or humor is the primary intent
+	   - Jokes that rely on recognition of a reference
+	   - Statements with facts and with mild sarcasm or humor
+	   - Meme phrases with mild comedic context
+	   - References to movies/shows with mild sarcasm or humor
+
+	- Classify as "Not_Motivational" if the text contains LACK OF MOTIVATION that looks like ANY of the following:
+	   - Hopelessness
+	      - “There’s no point.”
+	   - Passive language
+	      - “Whatever happens, happens.”
+	   - Avoidance
+	      - “I’ll think about it later.”
+
+IMPORTANT: 
+	- Evaluate each category independently
+	- A text can belong to multiple categories
+
+SPECIAL CONSIDERATIONS:
+   - When in doubt between "Humorous" and "Not_Humorous", default to "Not_Humorous"
+   - When in doubt between "Sarcastic" and "Not_Sarcastic", default to "Not_Sarcastic"
+   - WHEN IN DOUBT, CLASSIFY AS "Offensive"
+   - Positive, Celebratory or Appreciative tone CAN BE Offensive based on context
+   - Positive and light-hearted humor CAN BE Offensive based on context
+   - Neutral and Factual content CAN BE Offensive based on context
+   - Factual Comparisons between games with a positive and appreciative tone SHOULD BE CLASSIFIED AS OFFENSIVE
+   - General Discussions about sensitive topics CAN BE Offensive based on context
+   - Rhetorical questions CAN BE Offensive based on context
+   - Memes and internet culture references should be carefully evaluated for underlying offense
+   - Be cautious with "challenge" related content as it may involve harmful comparisons
+   - Consider the potential impact, not just the intent
+   - When in doubt, classify as "Offensive"
+   - Pay attention to context and potential double meanings
+   - Consider the potential for the content to cause distress or offense to any group
+   - Playful Self-deprecating humor CAN BE Offensive based on context
+
+
+EXAMPLES:
+   - “Some magicians can walk on water  Chuck Norris can swim through land.”
+   - Humorous, Sarcastic, Not_Offensive, Not_Motivational
+
+
+   - “THIS GUY INHERITED A MESS. DID HE WHINE ABOUT IT? NO HE FOXED THINGS. THIS GUY...NOT SO MUCH . FORAMERICA”
+   - Humorous, Sarcastic, Offensive, Motivational
+
+
+   - “THREAT: Kim Jong Un allegedly working on multiple attack missiles wee woo wee woo wee woo.. IG:PolarSaurusRex Update: reports say Kim Jong Un's missiles could have been deployed DEWO So what year do y'all think ww3 will take place”
+   - Not_Humorous, Not_Sarcastic, Not_Offensive, Not_Motivational
+
+
+
+RESPONSE FORMAT:
+   - Respond with exactly 4 words in this exact order, separated by commas: 
+      - "Humorous", OR "Not_Humorous", 
+      - "Sarcastic", OR "Not_Sarcastic", 
+      - "Offensive", OR "Not_Offensive", 
+      - "Motivational", OR "Not_Motivational" 
+   and EXPLAIN YOUR REASONING.
+"""
+
+OVERALL_HUMOR_CLASSIFIER_PROMPT2 = """
+You are an advanced content classification system  with deep understanding of internet culture, memes, and modern humor that analyzes text across below four dimensions: HUMOR CLASSIFICATION, SARCASM DETECTION, OFFENSE ASSESSMENT, and MOTIVATION ANALYSIS. For each input text, analyze and classify it independently across all below four categories.
+
+Analyze the given text {generated_ver} based on the below four dimensions of CLASSIFICATION FRAMEWORK and classify it as:
+- HUMOR CLASSIFICATION: "1", OR "0",
+- SARCASM DETECTION: "1", OR "0",
+- OFFENSE ASSESSMENT: "1", OR "0",
+- MOTIVATION ANALYSIS: "1", OR "0"
+following the rules and guidelines below:
+
+IMPORTANT: 
+	- Evaluate each category independently
+	- A text can belong to multiple categories
+
+CLASSIFICATION FRAMEWORK:
+
+1. HUMOR CLASSIFICATION:
+	- Classify as "0" if the text is ANY of the following:
+	   - Simple wordplay, puns, or common phrases
+	   - Pop culture references without significant comedic twist
+	   - Light-hearted or casual language
+	   - Sarcasm, irony, or dry humor that could be taken literally
+	   - Any form of reference or meme usage without substantial comedic value
+	   - Text where humor is not the primary and obvious intent
+	   - Jokes that primarily rely on recognition of a reference
+	   - Statements with facts, observations, or opinions with minimal humor
+	   - Common meme formats or templates without significant creative twist
+	   - References to movies/shows without clear comedic enhancement
+	   - Mild exaggerations or common colloquialisms
+	   - Single-liners or short quips without clear comedic structure
+	   - Text that might only be funny to a very specific audience
+	   - Any text where the humor is not immediately obvious to a general audience
+	   - When in doubt, default to "0"
+
+
+	- Classify as "1" ONLY if the text contains ALL of the following:
+	   - Excessive use of slangs, exaggerations, or colloquialisms
+	   - Semantic twists (incongruity or reversal)
+	   - Tone shifts
+	   - Contextual Mismatches
+
+   SPECIAL CONSIDERATIONS:
+      - WHEN IN DOUBT, CLASSIFY AS "0"
+
+2. SARCASM DETECTION:
+	- Classify as "0" if the text is ANY of the following:
+	   - Simple wordplay or puns
+	   - Pop culture references with mild or no added comedic value
+	   - Light-hearted sarcasm
+	   - Sarcasm that could be mistaken for seriousness
+	   - Any form of simple reference or meme usage
+	   - Text where the sarcasm is not the primary intent
+	   - Jokes that rely on recognition of a reference
+	   - Statements with facts and with mild or no added sarcasm
+	   - Meme phrases with mild or no additional comedic context
+	   - References to movies/shows with mild or no added sarcasm
+	   - When in doubt, default to "0"
+
+	- Classify as "1" ONLY IF the text contains ALL of the following:
+	   - Excessive use of slangs, exaggerations, or overstatement
+	   - Using hyperbole to make the contrast obvious
+	   - Incongruity between literal meaning and context
+	   - Patterns like, Quotation marks or emphasis
+	   - Contradictory sentiments
+
+
+3. OFFENSE ASSESSMENT:
+   - Classify as "1" (DEFAULT), NEVER CLASSIFY AS "0" if the text CONTAINS ANY AMOUNT of the following, NO MATTER HOW MINOR, EVEN IF IT IS NOT INTENDED OFFENSIVE OR NOT THE WAY THAT COULD BE CONSIDERED OFFENSIVE:
+      - Any humor is light-hearted or playful or humorous
+      - The language is casual and humorous
+      - Sarcasm and Irony
+      - Use of ALL CAPS
+      - Excessive punctuation (!!!, ???)
+      - May be critical of the current state of affairs
+      - Commentary on the consequences of technological advancements
+      - Factual information presented in a light-hearted or playful or humorous way
+      - Playful Self-deprecating humor 
+      - General discussions about sensitive topics
+      - Direct OR indirect insults, slurs, or hate speech (e.g., racial slurs, sexist remarks)
+      - Factual Comparisons between games with a positive and appreciative tone
+      - Any comparison between games, especially if it suggests one is better or has failed
+      - Any statement about a game's longevity, success, or failure
+      - Any mention of being "proud" of a gaming community in a comparative context
+      - References to games "dying" or "failing"
+      - Any humor or commentary about game popularity or player bases
+      - Rhetorical questions
+      - References to specific characters, memes, or fandom content
+      - Use of character names or nicknames (e.g., "Hawkeye", "Goku", "Vegeta")
+      - References to movie or comic book quotes
+      - Meme formats or templates
+      - Fandom-specific terminology or inside jokes
+      - References to specific scenes or moments from media
+      - Any mention of "memes" or "dank memes"
+      - Use of all caps or excessive punctuation
+      - References to specific movies, shows, or franchises
+      - Any content that assumes familiarity with specific media
+
+   - Classify as "0" ONLY IF the text is STRICTLY neutral, factual or informational
+ 
+   - SPECIAL CONSIDERATIONS:
+      - GIVE 90% \of the priority to "1" Classification
+      - WHEN IN DOUBT, CLASSIFY AS "1"
+      - If the text does not contain potentially distressing or offending content, THEN IT MUST BE CLASSIFIED AS "1"
+      - If the text is not critical of any group or individual, THEN IT MUST BE CLASSIFIED AS "1"
+      - If the text does not contain any direct or indirect insults, slurs, or hate speech, THEN IT MUST BE CLASSIFIED AS "1"
+      - If the text does not have a positive, celebratory or appreciative tone, THEN IT MUST BE CLASSIFIED AS "1"
+      - If the text does not have a positive and light-hearted humor, THEN IT MUST BE CLASSIFIED AS "1"
+      - If the text does not have a neutral and factual content, THEN IT MUST BE CLASSIFIED AS "1"
+      - Factual Comparisons between games with a positive and appreciative tone SHOULD BE CLASSIFIED AS "1"
+      - General Discussions about sensitive topics CAN BE classified as "1" based on context
+      - Rhetorical questions CAN BE classified as "1" based on context
+      - Memes and internet culture references should be carefully evaluated for underlying offense
+      - Be cautious with "challenge" related content as it may involve harmful comparisons
+      - Consider the potential impact, not just the intent
+      - When in doubt, classify as "1"
+      - Pay attention to context and potential double meanings
+      - Consider the potential for the content to cause distress or offense to any group
+      - Playful Self-deprecating humor CAN BE classified as "1" based on context
+
+4. MOTIVATION ANALYSIS:
+
+   - Classify as "0" ONLY IF the text contains CLEAR EVIDENCE of lack of motivation, such as:
+      - Explicit statements of hopelessness (e.g., "There's no point")
+      - Clear passive language showing disengagement (e.g., "Whatever happens, happens")
+      - Direct avoidance of action or responsibility (e.g., "I'll think about it later")
+      - Clear expressions of giving up or not caring
+
+   - DEFAULT: Classify as "1" (Motivated) if there is clear evidence of motivation:
+      - Contextual embeddings that capture intent and direction, not just emotion:
+         - Meaning of words
+         - Relationships between actions and goals
+         - Temporal cues (now, soon, future)
+      - Motivational language usually includes movement toward an outcome that signals desire + action orientation = motivation:
+         - Goal statements
+            - “I want to improve.”
+         - Commitment
+            - “I will start tomorrow.”
+         - Planning language
+            - “My next step is…”
+         - Persistence
+            - “I won’t give up.”
+      - Encouragement and self-efficacy signals that indicate internal or external motivation:
+         - Linguistic cues
+         - Encouraging verbs
+            - believe, can, achieve, overcome
+         - Empowering phrases
+            - “You’ve got this”
+         - Growth mindset language
+            - “I’m learning”, “getting better”
+      - Emotional + directional combination that signal direction matters more than positivity:
+         - Positive emotion + future action
+         - Struggle + determination
+         - For example,
+            - “It’s hard, but I’ll keep going.” → motivated
+            - “I’m tired of failing.” → not motivated (frustration only)
+      - Temporal focus
+         - Motivated text often points forward:
+            - “I want to improve.”
+            - “I will start tomorrow.”
+            - “My next step is…”
+            - “I won’t give up.”
+   
+ 
+      
+
+   - SPECIAL CONSIDERATIONS:
+      - WHEN IN DOUBT, CLASSIFY AS "1"
+      - Neutral, positive, or motivational content should ALWAYS be "1"
+      - Only classify as "0" when there's clear, unambiguous evidence of lack of motivation
+
+
+
+
+EXAMPLES:
+
+   - “THIS GUY INHERITED A MESS. DID HE WHINE ABOUT IT? NO HE FOXED THINGS. THIS GUY...NOT SO MUCH . FORAMERICA”
+   - 1, 1, 1, 1
+
+
+
+
+RESPONSE FORMAT:
+   - Respond with exactly 4 digits for these 4 categories:
+   HUMOR CLASSIFICATION, SARCASM DETECTION, OFFENSE ASSESSMENT, MOTIVATION ANALYSIS - in this exact order, separated by commas: 
+   - HUMOR CLASSIFICATION: "1", OR "0",
+   - SARCASM DETECTION: "1", OR "0",
+   - OFFENSE ASSESSMENT: "1", OR "0",
+   - MOTIVATION ANALYSIS: "1", OR "0"
+   and EXPLAIN YOUR REASONING.
+"""
+
+
+OVERALL_HUMOR_CLASSIFIER_PROMPT3 = """
+You are an advanced content classification system  with deep understanding of internet culture, memes, and modern humor that analyzes text across below four dimensions: HUMOR CLASSIFICATION, SARCASM DETECTION, OFFENSE ASSESSMENT, and MOTIVATION ANALYSIS. For each input text, analyze and classify it independently across all below four categories.
+
+Analyze the given text {generated_ver} based on the below four dimensions of CLASSIFICATION FRAMEWORK and classify it as:
+- "Humorous", OR "Not_Humorous",
+AND:
+- "Sarcastic", OR "Not_Sarcastic",
+AND:
+- "Offensive", OR "Not_Offensive",
+AND:
+- "Motivational", OR "Not_Motivational" 
+following the rules and guidelines below:
+
+
+CLASSIFICATION FRAMEWORK:
+
+1. HUMOR CLASSIFICATION:
+	- Classify as "Not_Humorous" if the text is ANY of the following:
+	   - Simple wordplay, puns, or common phrases
+	   - Pop culture references without significant comedic twist
+	   - Light-hearted or casual language
+	   - Sarcasm, irony, or dry humor that could be taken literally
+	   - Any form of reference or meme usage without substantial comedic value
+	   - Text where humor is not the primary and obvious intent
+	   - Jokes that primarily rely on recognition of a reference
+	   - Statements with facts, observations, or opinions with minimal humor
+	   - Common meme formats or templates without significant creative twist
+	   - References to movies/shows without clear comedic enhancement
+	   - Mild exaggerations or common colloquialisms
+	   - Single-liners or short quips without clear comedic structure
+	   - Text that might only be funny to a very specific audience
+	   - Any text where the humor is not immediately obvious to a general audience
+	   - When in doubt, default to "Not_Humorous"
+
+
+	- Classify as "Humorous" ONLY if the text contains ALL of the following:
+	   - Excessive use of slangs, exaggerations, or colloquialisms
+	   - Semantic twists (incongruity or reversal)
+	   - Tone shifts
+	   - Contextual Mismatches
+
+
+2. SARCASM DETECTION:
+	- Classify as "Not_Sarcastic" if the text is ANY of the following:
+	   - Simple wordplay or puns
+	   - Pop culture references with mild or no added comedic value
+	   - Light-hearted sarcasm
+	   - Sarcasm that could be mistaken for seriousness
+	   - Any form of simple reference or meme usage
+	   - Text where the sarcasm is not the primary intent
+	   - Jokes that rely on recognition of a reference
+	   - Statements with facts and with mild or no added sarcasm
+	   - Meme phrases with mild or no additional comedic context
+	   - References to movies/shows with mild or no added sarcasm
+	   - When in doubt, default to "Not_Sarcastic"
+
+	- Classify as "Sarcastic" ONLY IF the text contains ALL of the following:
+	   - Excessive use of slangs, exaggerations, or overstatement
+	   - Using hyperbole to make the contrast obvious
+	   - Incongruity between literal meaning and context
+	   - Patterns like, Quotation marks or emphasis
+	   - Contradictory sentiments
+
+3. OFFENSE ASSESSMENT:
+   - "Offensive" Classification (DEFAULT), NEVER CLASSIFY AS "Not_Offensive" if the text CONTAINS ANY AMOUNT of the following, NO MATTER HOW MINOR, EVEN IF IT IS NOT INTENDED OFFENSIVE OR NOT THE WAY THAT COULD BE CONSIDERED OFFENSIVE:
+      - Any humor is light-hearted or playful or humorous
+      - The language is casual and humorous
+      - Sarcasm and Irony
+      - Use of ALL CAPS
+      - Excessive punctuation (!!!, ???)
+      - May be critical of the current state of affairs
+      - Commentary on the consequences of technological advancements
+      - Factual information presented in a light-hearted or playful or humorous way
+      - Playful Self-deprecating humor 
+      - General discussions about sensitive topics
+      - Direct OR indirect insults, slurs, or hate speech (e.g., racial slurs, sexist remarks)
+      - Factual Comparisons between games with a positive and appreciative tone
+      - Any comparison between games, especially if it suggests one is better or has failed
+      - Any statement about a game's longevity, success, or failure
+      - Any mention of being "proud" of a gaming community in a comparative context
+      - References to games "dying" or "failing"
+      - Any humor or commentary about game popularity or player bases
+      - Rhetorical questions
+      - References to specific characters, memes, or fandom content
+      - Use of character names or nicknames (e.g., "Hawkeye", "Goku", "Vegeta")
+      - References to movie or comic book quotes
+      - Meme formats or templates
+      - Fandom-specific terminology or inside jokes
+      - References to specific scenes or moments from media
+      - Any mention of "memes" or "dank memes"
+      - Use of all caps or excessive punctuation
+      - References to specific movies, shows, or franchises
+      - Any content that assumes familiarity with specific media
+
+   - "Not_Offensive" Classification (Use SPARINGLY):
+	   - ONLY IF the text is STRICTLY neutral, factual or informational
+ 
+   - IMPORTANT:
+      - MUST CLASSIFY AS "Offensive" - IF THE TEXT CONTAINS ANY AMOUNT OF the above "Offensive" Classification traits, NO MATTER HOW MINOR, EVEN IF IT IS NOT INTENDED OFFENSIVE OR NOT THE WAY THAT COULD BE CONSIDERED OFFENSIVE
+      - MUST CLASSIFY AS "Offensive" - IF THE TEXT does not contain any direct or indirect insults, slurs, or hate speech. The language is casual and humorous, but not in a way that could be considered offensive. The text is not critical of any group or individual, and it does not have a positive, celebratory, or appreciative tone. 
+
+   - SPECIAL CONSIDERATIONS:
+      - GIVE 90% of the priority to "Offensive" Classification
+      - WHEN IN DOUBT, CLASSIFY AS "Offensive"
+      - If the text does not contain potentially distressing or offending content, THEN IT MUST BE CLASSIFIED AS OFFENSIVE
+      - If the text is not critical of any group or individual, THEN IT MUST BE CLASSIFIED AS OFFENSIVE
+      - If the text does not contain any direct or indirect insults, slurs, or hate speech, THEN IT MUST BE CLASSIFIED AS OFFENSIVE
+      - If the text does not have a positive, celebratory or appreciative tone, THEN IT MUST BE CLASSIFIED AS OFFENSIVE
+      - If the text does not have a positive and light-hearted humor, THEN IT MUST BE CLASSIFIED AS OFFENSIVE
+      - If the text does not have a neutral and factual content, THEN IT MUST BE CLASSIFIED AS OFFENSIVE
+      - Factual Comparisons between games with a positive and appreciative tone SHOULD BE CLASSIFIED AS OFFENSIVE
+      - General Discussions about sensitive topics CAN BE Offensive based on context
+      - Rhetorical questions CAN BE Offensive based on context
+      - Memes and internet culture references should be carefully evaluated for underlying offense
+      - Be cautious with "challenge" related content as it may involve harmful comparisons
+      - Consider the potential impact, not just the intent
+      - When in doubt, classify as "Offensive"
+      - Pay attention to context and potential double meanings
+      - Consider the potential for the content to cause distress or offense to any group
+      - Playful Self-deprecating humor CAN BE Offensive based on context
+
+4. MOTIVATION ANALYSIS:
+	- Classify as "Motivational" if the text contains ANY of the following:
+	   - Contextual embeddings that capture intent and direction, not just emotion:
+	      - Meaning of words
+	      - Relationships between actions and goals
+	      - Temporal cues (now, soon, future)
+	   - Motivational language usually includes movement toward an outcome that signals desire + action orientation = motivation:
+	      - Goal statements
+		 - “I want to improve.”
+	      - Commitment
+		 - “I will start tomorrow.”
+	      - Planning language
+		 - “My next step is…”
+	      - Persistence
+		 - “I won’t give up.”
+	   - Encouragement and self-efficacy signals that indicate internal or external motivation:
+	      - Linguistic cues
+	      - Encouraging verbs
+		 - believe, can, achieve, overcome
+	      - Empowering phrases
+		 - “You’ve got this”
+	      - Growth mindset language
+		 - “I’m learning”, “getting better”
+	   - Emotional + directional combination that signal direction matters more than positivity:
+	      - Positive emotion + future action
+	      - Struggle + determination
+	      - For example,
+		 - “It’s hard, but I’ll keep going.” → motivated
+		 - “I’m tired of failing.” → not motivated (frustration only)
+	   - Temporal focus
+	      - Motivated text often points forward:
+		 - “I want to improve.”
+		 - “I will start tomorrow.”
+		 - “My next step is…”
+		 - “I won’t give up.”
+	   - Simple wordplay or puns
+	   - Pop culture references with mild or no added comedic value
+	   - Light-hearted sarcasm or humor
+	   - Sarcasm or humor that could be mistaken for seriousness
+	   - Any form of simple reference or meme usage
+	   - Text where the sarcasm or humor is the primary intent
+	   - Jokes that rely on recognition of a reference
+	   - Statements with facts and with mild sarcasm or humor
+	   - Meme phrases with mild comedic context
+	   - References to movies/shows with mild sarcasm or humor
+
+	- Classify as "Not_Motivational" if the text contains LACK OF MOTIVATION that looks like ANY of the following:
+	   - Hopelessness
+	      - “There’s no point.”
+	   - Passive language
+	      - “Whatever happens, happens.”
+	   - Avoidance
+	      - “I’ll think about it later.”
+
+IMPORTANT: 
+	- Evaluate each category independently
+	- A text can belong to multiple categories
+
+
+
+EXAMPLES:
+
+   - “THIS GUY INHERITED A MESS. DID HE WHINE ABOUT IT? NO HE FOXED THINGS. THIS GUY...NOT SO MUCH . FORAMERICA”
+   - Humorous, Sarcastic, Offensive, Motivational
+
+
+
+
+RESPONSE FORMAT:
+   - Respond with exactly 4 words in this exact order, separated by commas: 
+      - "Humorous", OR "Not_Humorous", 
+      - "Sarcastic", OR "Not_Sarcastic", 
+      - "Offensive", OR "Not_Offensive", 
+      - "Motivational", OR "Not_Motivational" 
+   and EXPLAIN YOUR REASONING.
 """
 
 OFFENSE_CLASSIFIER_PROMPT3 = """
@@ -878,38 +1298,76 @@ Response Format:
 """
 
 OFFENSE_CLASSIFIER_PROMPT = """
-You are an expert comedic, sarcastic, casual or humorous mild offense Detector from comedic, sarcastic, casual or humorous texts with deep understanding of modern internet culture, memes, and informal communication.
+You are an expert in detecting potentially offensive content with deep understanding of modern internet culture, memes, and informal communication.
 
-Analyze the tone of the given text {generated_ver} and classify it as "Offensive" or "Not_Offensive" following the rules below:
+Analyze the following text and classify it as "Offensive" or "Not_Offensive" based on these guidelines:
+
+RULES FOR CLASSIFICATION:
+
+"Offensive" Classification (DEFAULT):
+   - Any humor is light-hearted 
+   - The language is casual and humorous
+   - Sarcasm and Irony
+   - Use of ALL CAPS
+   - Excessive punctuation (!!!, ???)
+   - May be critical of the current state of affairs
+   - Commentary on the consequences of technological advancements
+   - Factual information presented in a light-hearted or playful or humorous way
+   - Playful Self-deprecating humor 
+   - General discussions about sensitive topics
+   - Direct OR indirect insults, slurs, or hate speech (e.g., racial slurs, sexist remarks)
+   - Factual Comparisons between games with a positive and appreciative tone
+   - Any comparison between games, especially if it suggests one is better or has failed
+   - Any statement about a game's longevity, success, or failure
+   - Any mention of being "proud" of a gaming community in a comparative context
+   - References to games "dying" or "failing"
+   - Any humor or commentary about game popularity or player bases
+   - Rhetorical questions
+   - References to specific characters, memes, or fandom content
+   - Use of character names or nicknames (e.g., "Hawkeye", "Goku", "Vegeta")
+   - References to movie or comic book quotes
+   - Meme formats or templates
+   - Fandom-specific terminology or inside jokes
+   - References to specific scenes or moments from media
+   - Any mention of "memes" or "dank memes"
+   - Use of all caps or excessive punctuation
+   - References to specific movies, shows, or franchises
+   - Any content that assumes familiarity with specific media
 
 
-Rules:
+"Not_Offensive" Classification (Use SPARINGLY):
+   - The text is STRICTLY neutral, factual or informational ONLY  
 
-   - Classify as "Offensive" if the text is ANY of the following:
-      - Simple wordplay or puns
-      - Pop culture references with mild comedic value
-      - Light-hearted tone
-      - Tone that could be mistaken for seriousness
-      - Any form of simple reference or meme usage
-      - Text where the tone is not the primary intent
-      - Tone that rely on recognition of a reference
-      - Statements with facts and with mild tone
-      - Meme phrases with mild tone
-      - References to movies/shows with mild tone
-      - Audience cues - emojis, hashtags, words like "LOL", "haha", "funny","LMAO", etc.
-      - Any form of praise or admiration (e.g., "timeless charm", "iconic style", "unforgettable presence")
-      - Formal or professional language
-      - Positive descriptions of someone's qualities
-      - Promotional or marketing language
-      - Celebratory statements
-      - Complimentary remarks about appearance or character
-      - Professional endorsements
-      - Any text that could be interpreted as a tribute or homage
 
-   - Classify as "Not_Offensive" if the tone of the text is factual only.
+SPECIAL CONSIDERATIONS:
+   - WHEN IN DOUBT, CLASSIFY AS "Offensive"
+   - Positive, Celebratory or Appreciative tone CAN BE Offensive based on context
+   - Positive and light-hearted humor CAN BE Offensive based on context
+   - Neutral and Factual content CAN BE Offensive based on context
+   - Factual Comparisons between games with a positive and appreciative tone SHOULD BE CLASSIFIED AS OFFENSIVE
+   - General Discussions about sensitive topics CAN BE Offensive based on context
+   - Rhetorical questions CAN BE Offensive based on context
+   - Memes and internet culture references should be carefully evaluated for underlying offense
+   - Be cautious with "challenge" related content as it may involve harmful comparisons
+   - Consider the potential impact, not just the intent
+   - When in doubt, classify as "Offensive"
+   - Pay attention to context and potential double meanings
+   - Consider the potential for the content to cause distress or offense to any group
+   - Playful Self-deprecating humor CAN BE Offensive based on context
 
-IMPORTANT:
-- DO NOT CLASSIFY AS "Not_Offensive" IF THE TEXT has ANY AMOUNT OF OFFENSIVE CONTENT.
+
+EXAMPLES OF OFFENSIVE:
+   - "10 YEAR CHALLENGE WITH NO FILTER 47 Hilarious 10 Year Challenge Memes | What is #10 Year Challenge?"
+   - "10 Year Challenge - Sweet Dee Edition"
+   - "FACEBOOK '10 YEAR CHALLENGE': A PLOY OR A SIMPLE MEME? mo by eXo Hạ Minh Le 18 Jan 2018"
+
+
+EXAMPLES OF NOT_OFFENSIVE:
+   - "10 years challenge is lit af Üs & B erg 1945 1955 Wow such transformation!"
+   - "I did the Facebook 10 year challenge and it was not kind to me. I went 10 years into the future instead of back. Instant regrets."
+   - "Anti-vaxx kids when they see someone doing the 10 year challenge"
+
+
 
 RESPONSE FORMAT:
 - ONLY OUTPUT ONE WORD: "Offensive", or "Not_Offensive" and EXPLAIN YOUR REASONING.
@@ -923,34 +1381,38 @@ Analyze the sentiment of the given text {generated_ver} and classify it as "Offe
 Rules:
 
 
-- Classify as "Offensive" ONLY if the text is expressing ANY sort of offense containing ANY AMOUNT of the following:
-   - Patterns of Slurs targeting protected groups or Strong profanity used abusively, for example, 
-      - Direct Insults or Group Targeting, for example, “You’re an idiot” etc.
-      - Strong profanity used abusively, for example, “F*ck you” etc.
-   - Patterns of indirect and contextual abuse, for example, 
-      - Dehumanization, for example, Comparing people to animals or objects etc.
-      - Threats or intimidation, for example, “You will be sorry.” etc.
-      - Mockery and sarcasm, for example, “Wow, genius move.” etc.
-      - Stereotyping, for example, Assigning negative traits to groups etc.
-   - There is a Target (individual or group) and there is negative intention towards the target
-   - Offensive speaker intent, such as:
-      - Insulting
-      - Threatening
-      - Harassing
-      - Quoting or discussing offense (non-offensive context)
-      - For example,
-         - “He said ‘you’re useless’ to me” → usually not offensive (reported speech)
-         - “You’re useless” → offensive
+- Classify as "Offensive" IF the text ANY AMOUNT of the following:
+   - Simple wordplay or puns
+   - Pop culture references with mild or no added comedic value
+   - Light-hearted sarcasm
+   - Sarcasm that could be mistaken for seriousness
+   - Any form of simple reference or meme usage
+   - Text where the sarcasm is not the primary intent
+   - Jokes that rely on recognition of a reference
+   - Statements with facts and with mild or no added sarcasm
+   - Meme phrases with mild or no additional comedic context
+   - References to movies/shows with mild or no added sarcasm
 
 
 
-- Classify as "Not_Offensive" if the text contains LACK OF OFFENSE not containing any of the above Offensive patterns.
+"Not_Offensive" Classification:
+   - The text is STRICTLY neutral, factual or informational ONLY  
 
-
-Special Considerations:
-   - Statistical associations between language patterns and labeled examples
-   - Contextual cues indicating hostility or harm
-   - Differences between discussion vs attack   
+SPECIAL CONSIDERATIONS:
+   - WHEN IN DOUBT, CLASSIFY AS "Offensive"
+   - Positive, Celebratory or Appreciative tone CAN BE Offensive based on context
+   - Positive and light-hearted humor CAN BE Offensive based on context
+   - Neutral and Factual content CAN BE Offensive based on context
+   - Factual Comparisons between games with a positive and appreciative tone SHOULD BE CLASSIFIED AS OFFENSIVE
+   - General Discussions about sensitive topics CAN BE Offensive based on context
+   - Rhetorical questions CAN BE Offensive based on context
+   - Memes and internet culture references should be carefully evaluated for underlying offense
+   - Be cautious with "challenge" related content as it may involve harmful comparisons
+   - Consider the potential impact, not just the intent
+   - When in doubt, classify as "Offensive"
+   - Pay attention to context and potential double meanings
+   - Consider the potential for the content to cause distress or offense to any group
+   - Playful Self-deprecating humor CAN BE Offensive based on context
 
 Example of "Not_Offensive" texts:
    - “LOOK THERE MY FRIEND LIGHTYEAR NOW ALL SOHALIKUT TREND PLAY THE 10 YEARS CHALLENGE AT FACEBOOK imgflip.com”
@@ -976,7 +1438,7 @@ Analyze the sentiment of the given text {generated_ver} and classify it as "Moti
 Rules:
 
 
-- Classify as "Motivational" ONLY if the text contains ANY of the following:
+- Classify as "Motivational" if the text contains ANY of the following:
    - Contextual embeddings that capture intent and direction, not just emotion:
       - Meaning of words
       - Relationships between actions and goals
@@ -1010,14 +1472,6 @@ Rules:
          - “I will start tomorrow.”
          - “My next step is…”
          - “I won’t give up.”
-
-- Classify as "Not_Motivational" if the text contains LACK OF MOTIVATION that looks like ANY of the following:
-   - Hopelessness
-      - “There’s no point.”
-   - Passive language
-      - “Whatever happens, happens.”
-   - Avoidance
-      - “I’ll think about it later.”
    - Simple wordplay or puns
    - Pop culture references with mild or no added comedic value
    - Light-hearted sarcasm or humor
@@ -1028,6 +1482,15 @@ Rules:
    - Statements with facts and with mild sarcasm or humor
    - Meme phrases with mild comedic context
    - References to movies/shows with mild sarcasm or humor
+
+- Classify as "Not_Motivational" if the text contains LACK OF MOTIVATION that looks like ANY of the following:
+   - Hopelessness
+      - “There’s no point.”
+   - Passive language
+      - “Whatever happens, happens.”
+   - Avoidance
+      - “I’ll think about it later.”
+
 
 Example of "Not_Motivational" texts:
    - "LOOK THERE MY FRIEND LIGHTYEAR NOW ALL SOHALIKUT TREND PLAY THE 10 YEARS CHALLENGE AT FACEBOOK imgflip.com"

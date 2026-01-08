@@ -101,34 +101,71 @@ def extract_classification(response, classification_type="humor"):
         elif 'neutral' in response.lower() and 'positive' not in response.lower() and 'negative' not in response.lower():
             return 'Neutral'
         else:
-            return 'Invalid'
+            return 'Neutral'
     elif classification_type == "humor":
         if 'humorous' in response.lower() and 'not_humorous' not in response.lower():
             return 'Humorous'
         elif 'not_humorous' in response.lower():
             return 'Not_Humorous'
         else:
-            return 'Invalid'
+            return 'Not_Humorous'
     elif classification_type == "sarcasm":
         if 'sarcastic' in response.lower() and 'not_sarcastic' not in response.lower():
             return 'Sarcastic'
         elif 'not_sarcastic' in response.lower():
             return 'Not_Sarcastic'
         else:
-            return 'Invalid'
+            return 'Not_Sarcastic'
     elif classification_type == "offense":
         if 'offensive' in response.lower() and 'not_offensive' not in response.lower():
             return 'Offensive'
         elif 'not_offensive' in response.lower():
             return 'Not_Offensive'
         else:
-            return 'Invalid'
+            return 'Offensive'
     elif classification_type == "motivation":
         if 'motivational' in response.lower() and 'not_motivational' not in response.lower():
             return 'Motivational'
         elif 'not_motivational' in response.lower():
             return 'Not_Motivational'
         else:
-            return 'Invalid'
+            return 'Motivational'
+    elif classification_type == "overall_humor":
+        final_response = ""
+        digits = re.findall(r'\d', classification)
+        if len(digits) >= 4:
+            humor = "Humorous" if digits[0] == '1' else "Not_Humorous"
+            sarcasm = "Sarcastic" if digits[1] == '1' else "Not_Sarcastic"
+            offense = "Offensive" if digits[2] == '1' else "Not_Offensive"
+            motivation = "Motivational" if digits[3] == '1' else "Not_Motivational"
+            final_response = f"{humor}, {sarcasm}, {offense}, {motivation}"
+        elif not digits:
+            if 'humorous' in response.lower() and 'not_humorous' not in response.lower():
+                final_response += 'Humorous'
+            elif 'not_humorous' in response.lower():
+                final_response += 'Not_Humorous'
+            else:
+                final_response += 'Not_Humorous'
+            if 'sarcastic' in response.lower() and 'not_sarcastic' not in response.lower():
+                final_response += ', Sarcastic'
+            elif 'not_sarcastic' in response.lower():
+                final_response += ', Not_Sarcastic'
+            else:
+                final_response += ', Not_Sarcastic'
+            if 'offensive' in response.lower() and 'not_offensive' not in response.lower():
+                final_response += ', Offensive'
+            elif 'not_offensive' in response.lower():
+                final_response += ', Not_Offensive'
+            else:
+                final_response += ', Offensive'
+            if 'motivational' in response.lower() and 'not_motivational' not in response.lower():
+                final_response += ', Motivational'
+            elif 'not_motivational' in response.lower():
+                final_response += ', Not_Motivational'
+            else:
+                final_response += ', Motivational'
+        else:
+            final_response = 'Not_Humorous, Not_Sarcastic, Offensive, Motivational'
+        return final_response
     # Default to 'neutral' if nothing else matches
     

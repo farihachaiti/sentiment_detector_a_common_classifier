@@ -215,30 +215,23 @@ def main():
 
     if len(df) == 0:
         raise ValueError("No valid reviews found in the dataset")'''
-    df = pd.read_csv("dataset/labels.csv")
+    df = pd.read_csv("dataset/2000_testdata_with_results.csv")
 
 
     
-    df["text"] = df["text_corrected"].apply(clean_text)
+    df["text"] = df["corrected_text"].apply(clean_text)
 
-    df["review_id"] = df["Sr_no"].apply(clean_text)
+    df["review_id"] = df["Image_name"].apply(clean_text)
     
     # Truncate reviews longer than 1024 characters to prevent memory issues
     df["text"] = df["text"].str.slice(0, 512)
-    df["label"] = df["overall_sentiment"]
-    #label_map = {"Positive": 1, "Negative": 0, "Neutral": 2}
+    label_map = {"Positive": 1, "Negative": -1, "Neutral": 0}
     #label_map = {"Sarcastic": 1, "Not_Sarcastic": 0}
     #label_map = {"Humorous": 1, "Not_Humorous": 0}
-    label_map = {"Motivational": 1, "Not_Motivational": 0}
-    #df["predicted_label"] = df["classifierResponse2"].map(label_map)
-    #df["predicted_label"] = df["classifierResponse_sarcasm"].map(label_map)
-    #df["predicted_label"] = df["classifierResponse_humor"].map(label_map)
-    df["predicted_label"] = df["classifierResponse_motivation"].map(label_map)
-    #df["targeted_label"] = df["label"].map(label_map)
-    #df["targeted_label"] = df["humor"].map(label_map)
-    df["targeted_label"] = df["Motivational"].map(label_map)
-    #df["targeted_label"] = df["sarcasm"].map(label_map)
-    #df["generated_label"] = df["output"]
+    #label_map = {"Motivational": 1, "Not_Motivational": 0}
+    #label_map = {"Offensive": 1, "Not_Offensive": 0}
+    df["predicted_label"] = df["ClassifierResponse_Sentiment"].map(label_map)
+    df["targeted_label"] = df["Sentiment"].map(label_map)
     # Function to get all valid local image paths from a list of URLsC
     def get_valid_image_paths(urls_str):
         if not urls_str or pd.isna(urls_str):
@@ -304,15 +297,18 @@ def main():
             print(f"Error processing review {idx + 1}: {e}")
             continue'''
     # Create a copy of the dataframe and drop rows with NaN in either true or predicted labels
-    report_df = test_df[['targeted_label', 'predicted_label']].dropna()
+    report_df = df[['targeted_label', 'predicted_label']].dropna()
     
     if report_df.empty:
         print("No valid predictions available for classification report.")
     else:
-        true_labels = test_df['targeted_label'].astype(int).tolist()
-        predicted_labels = test_df['predicted_label'].astype(int).tolist()
+        # Handle NaN/inf values in predicted_label by filling with -1 (or any other default value)
+        df['predicted_label'] = pd.to_numeric(df['predicted_label'], errors='coerce').fillna(0)
+        
+        true_labels = df['targeted_label'].astype(int).tolist()
+        predicted_labels = df['predicted_label'].astype(int).tolist()
         print("\nMulti agent Zero-Shot Results:")
-        print(classification_report(true_labels, predicted_labels))
+        print(classification_report(true_labels, predicted_labels, zero_division=0, digits=5))
     print("\nAll reviews processed successfully!")
 
     
