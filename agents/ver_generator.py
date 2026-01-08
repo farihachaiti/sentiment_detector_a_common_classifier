@@ -55,7 +55,7 @@ class VerGeneratorAgent(BaseAgent):
         if agent_history:
             print("HUMMMMMMMMMMMMMMMMMMMMAAAAAAAAAAAAAAAANNNNNNNNN1", self.state)
             print("HUMMMMMMMMMMMMMMMMMMMMAAAAAAAAAAAAAAAANNNNNNNNN2", self.state["agents"]["ver_generator_agent"]["history"]["messages"])
-            self.state["agents"]["ver_generator_agent"]["history"]["updated_prompt"] = VER_GENERATOR_PROMPT3.format(text=self.state['review_text'], image=self.state.get("review_images"), video=self.state.get("review_videos")).split("Rewritten review:")[0].strip() + "\n\n" + "Your written review: " + self.state["agents"]["ver_generator_agent"]["history"]["messages"].content.strip() + " was not perfect enough. Not changing it, Include important points focusing on the following Important notes:\n\n" + human_response.content.strip() + "\n\n" + "Rewritten review:"
+            self.state["agents"]["ver_generator_agent"]["history"]["updated_prompt"] = VER_GENERATOR_PROMPT3.format(text=self.state['review_text'], image=self.state.get("review_images"), video=self.state.get("review_videos")) + "\n\n" + "Your written review: " + self.state["agents"]["ver_generator_agent"]["history"]["messages"].content.strip() + " was not perfect enough. Not changing it, Include important points focusing on the following Important notes:\n\n" + human_response.content.strip() + "\n\n" + "Rewritten review:"
             self.prompt = self.state["agents"]["ver_generator_agent"]["history"]["updated_prompt"]
         else:
             self.prompt = VER_GENERATOR_PROMPT3.format(text=f"{self.state['review_id']}.  " + f"{self.state['review_text']}", image=self.state.get("review_images"), video=self.state.get("review_videos"))  
