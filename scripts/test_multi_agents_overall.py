@@ -217,7 +217,7 @@ def main():
     if len(df) == 0:
         raise ValueError("No valid reviews found in the dataset")'''
     df = pd.read_csv("dataset/2000_testdata_with_results.csv")
-
+    print(df.dtypes)
 
     
     df["text"] = df["corrected_text"].apply(clean_text)
@@ -237,22 +237,32 @@ def main():
     .str.strip()
     .str.zfill(4)
     )
-    y_pred = np.array([[int(c) for c in s] for s in df["Classifier_Response_Overall_Humor"]])
+    df["Classifier_Response_Overall_Humor2"] = (
+    df["Classifier_Response_Overall_Humor2"]
+    .astype(str)
+    .str.strip()
+    .str.zfill(4)
+    )
+    df["Classifier_Response_Overall_Humor7"] = (
+    df["Classifier_Response_Overall_Humor7"]
+    .astype(str)
+    .str.strip()
+    .str.zfill(4)
+    )
+
+    y_pred = np.array([[int(c) for c in s] for s in df["Classifier_Response_Overall_Humor7"]])
     # Truncate reviews longer than 1024 characters to prevent memory issues
     labels = ["Humour", "Sarcasm", "Offense", "Motivation"]
+    
     df["text"] = df["text"].str.slice(0, 512)
     #label_map = {"Positive": 1, "Negative": -1, "Neutral": 0}
     #label_map = {"Sarcastic": 1, "Not_Sarcastic": 0}
-    label_map = {"Humorous": 1, "Not_Humorous": 0}
     #label_map = {"Motivational": 1, "Not_Motivational": 0}
     #label_map = {"Offensive": 1, "Not_Offensive": 0}
     #df["predicted_label"] = df["classifierResponse2"].map(label_map)
     #df["predicted_label"] = df["classifierResponse_sarcasm"].map(label_map)
     #df["predicted_label"] = df["classifierResponse_humor"].map(label_map)
-    df["predicted_label"] = df["ClassifierResponse_Humor"].map(label_map)
-    #df["targeted_label"] = df["label"].map(label_map)
-    #df["targeted_label"] = df["humor"].map(label_map)
-    df["targeted_label"] = df["Humor"].map(label_map)
+
     #df["targeted_label"] = df["sarcasm"].map(label_map)
     #df["generated_label"] = df["output"]
     # Function to get all valid local image paths from a list of URLsC
@@ -320,25 +330,21 @@ def main():
             print(f"Error processing review {idx + 1}: {e}")
             continue'''
     # Create a copy of the dataframe and drop rows with NaN in either true or predicted labels
-    report_df = df[['targeted_label', 'predicted_label']].dropna()
-    
-    if report_df.empty:
-        print("No valid predictions available for classification report.")
-    else:
-        macro_f1_scores = {}
 
-        for i, label in enumerate(labels):
-            macro_f1_scores[label] = f1_score(
-                y_true[:, i],
-                y_pred[:, i],
-                average="macro",
-                zero_division=0
-            )
+    macro_f1_scores = {}
 
-        average_score = sum(macro_f1_scores.values()) / len(labels)
+    for i, label in enumerate(labels):
+        macro_f1_scores[label] = f1_score(
+            y_true[:, i],
+            y_pred[:, i],
+            average="macro",
+            zero_division=0
+        )
 
-        print(macro_f1_scores)
-        print("Average Macro F1:", average_score)
+    average_score = sum(macro_f1_scores.values()) / len(labels)
+
+    print(macro_f1_scores)
+    print("Average Macro F1:", average_score)
     print("\nAll reviews processed successfully!")
 
     

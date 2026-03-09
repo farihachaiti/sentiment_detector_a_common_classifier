@@ -81,7 +81,7 @@ def extract_classification(response, classification_type="humor"):
         r"classification is '([^']+)'",       # Matches: "classification is 'Non-Complaint'"
         r"'([^']+)'$"                         # Matches the last quoted word
     ]
-    
+    classification = None
     for pattern in patterns:
         match = re.search(pattern, response, re.IGNORECASE)
         if match:
