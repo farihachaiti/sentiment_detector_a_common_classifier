@@ -91,30 +91,52 @@ class HumanInTheLoopAgent(BaseAgent):
                 
                 if self.state["current_score"] == self.state["last_score"] == self.state["second_last_score"]:
                     print("KIIIIIIIINGGGGGGG1")
-                    self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]
+                    if "final_updated_message" in self.state["agents"]["ver_generator_agent"]["history"]:
+                        self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]
+                    else:
+                        pass
                 elif self.state["current_score"] == self.state["last_score"] and self.state["current_score"] != self.state["second_last_score"]:
                     print("KIIIIIIIINGGGGGGG2")
-                    self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]
+                    if "final_updated_message" in self.state["agents"]["ver_generator_agent"]["history"]:
+                        self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]
+                    else:
+                        pass
                 elif self.state["current_score"] == self.state["second_last_score"] and self.state["current_score"] != self.state["last_score"]:
                     print("KIIIIIIIINGGGGGGG3")
-                    self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]
+                    if "final_updated_message" in self.state["agents"]["ver_generator_agent"]["history"]:
+                        self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]
+                    else:
+                        pass
                 else:
                     best_score = max(self.state["current_score"], self.state["last_score"], self.state["second_last_score"])
                     print(best_score)
                     if best_score == self.state["last_score"]:
                         print("KIIIIIIIINGGGGGGG2")
-                        self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["last_updated_message"]
+                        if "last_updated_message" in self.state["agents"]["ver_generator_agent"]["history"]:
+                            self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["last_updated_message"]
+                        else:
+                            pass
                     elif best_score == self.state["second_last_score"]:
                         print("KIIIIIIIINGGGGGGG3")
-                        self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["second_last_updated_message"]  
+                        if "second_last_updated_message" in self.state["agents"]["ver_generator_agent"]["history"]:
+                            self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["second_last_updated_message"]  
+                        else:
+                            pass
                     else:
                         print("KIIIIIIIINGGGGGGG4")
-                        self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]                      
+                        if "final_updated_message" in self.state["agents"]["ver_generator_agent"]["history"]:
+                            self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["final_updated_message"]                      
+                        else:
+                            pass
             elif self.state["iterator"] == 1:
                 if self.state["current_score"] == self.state["last_score"] or self.state["current_score"] < self.state["last_score"]:
                     print("KIIIIIIIINGGGGGGG4")
-                    self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["last_updated_message"]
-   
+                    if "last_updated_message" in self.state["agents"]["ver_generator_agent"]["history"]:
+                        print('MESSGES VER',self.state["agents"]["ver_generator_agent"]["history"])
+                        self.state["agents"]["ver_generator_agent"]["history"]["messages"] = self.state["agents"]["ver_generator_agent"]["history"]["last_updated_message"]
+                    else:
+                        print('MESSGES VER2',self.state["agents"]["ver_generator_agent"]["history"])
+                        pass
             else:
                 print("KIIIIIIIINGGGGGGG5")
                 
