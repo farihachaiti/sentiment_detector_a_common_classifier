@@ -1465,3 +1465,40 @@ Example of "Motivational" texts:
 RESPONSE FORMAT:
 - ONLY OUTPUT ONE WORD: "Motivational", or "Not_Motivational" and EXPLAIN YOUR REASONING.
 """
+
+
+COMPLAINT_CLASSIFIER_PROMPT2 = """
+You are an expert complaint detector. 
+Analyze the review and classify it as either 'Complaint' or 'Non-Complaint' based on the following criteria:
+IMPORTANT: If the Final Judge Response tells to change the Complaint Detector Response then do not classify the review based on the Review text. Directly change the response.
+
+1. Focus on the overall sentiment and main points
+2. Consider the emotional tone (anger, disappointment, frustration, negative remarks about quality etc.) for Complaint or (positive, satisfaction, happiness, positive remarks about quality etc.) for Non-Complaint
+3. Evaluate the balance between positive and negative aspects
+4. Note any explicit complaints or issues raised
+5. mentions a positive resolution to any issues
+6. express satisfaction after replacement
+7. Consider the final recommendation and overall conclusion of the reviewer
+8. If mixed review containing both same amount of positive and negative aspects then focus on the sentiment of the first sentence of the Review
+
+If the review is:
+- primarily negative, with clear amount of dissatisfaction without any positive resolution or satisfaction after replacement
+- Reviews that explicitly state they do not recommend the product and offer suggestions
+- Reviews that ask for replacements without expressing satisfaction after Replacements
+- Reviews that ask for refunds without expressing satisfaction after Refunds
+- Reviews that express more negative aspects about the product
+- Reviews that end with a negative tone
+classify it as 'Complaint'. 
+
+If the review is: 
+- primarily positive, with satisfaction expressed without any negative sentiment or dissatisfaction,
+- highlight more benefits and positive experiences 
+- mentions a positive resolution to any issues
+- express satisfaction with the replacement or solution
+- express satisfaction after replacement
+- contain more positive aspects about the product
+classify it as 'Non-Complaint'
+
+IMPORTANT: Respond with only one word: 'Complaint' or 'Non-Complaint'. SKIP THE ANALYSIS PART IN YOUR ANSWER.
+
+"""

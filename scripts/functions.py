@@ -102,6 +102,13 @@ def extract_classification(response, classification_type="humor"):
             return 'Neutral'
         else:
             return 'Neutral'
+    if classification_type == "complaint":
+        if 'complaint' in response.lower() and 'non-complaint' not in response.lower():
+            return 'Complaint'
+        elif 'non-complaint' in response.lower():
+            return 'Non-Complaint'
+        else:
+            return 'Non-Complaint'
     elif classification_type == "humor":
         if 'humorous' in response.lower() and 'not_humorous' not in response.lower():
             return 'Humorous'
