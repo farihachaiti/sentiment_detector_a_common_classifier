@@ -74,7 +74,7 @@ class HumanInTheLoopAgent(BaseAgent):
     def compile_agent(self, state: CustomState):
         print('QUEEEEEEEEEEEEEEEN', state["iterator"])
         self.state = state
-        self.prompt = HITL_PROMPT
+        self.prompt = HITL_PROMPT.format(review_text=self.state['review_text'], multimedia_description= self.state["multimedia_description"], ver = self.generated_ver)
         
         print('JACKKKKKKKKKKKKKKKKKKKKKKK', self.state["iterator"])
         print('JACKKKKKKKKKKKKKKKKKKKKKKK', self.state["current_score"])
