@@ -230,7 +230,7 @@ def main():
     #label_map = {"Humorous": 1, "Not_Humorous": 0}
     #label_map = {"Motivational": 1, "Not_Motivational": 0}
     #label_map = {"Offensive": 1, "Not_Offensive": 0}
-    df["predicted_label"] = df["classifierResponse_final"].map(label_map)
+    df["predicted_label"] = df["classifierResponse_sentiment_robustness_qwen"].map(label_map)
     df["targeted_label"] = df["Sentiment"].map(label_map)
     # Function to get all valid local image paths from a list of URLsC
     def get_valid_image_paths(urls_str):

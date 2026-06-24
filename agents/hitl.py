@@ -9,7 +9,7 @@ from langgraph.types import interrupt
 from langchain_core.runnables import RunnableConfig
 from agents.base_agent import BaseAgent, CustomState
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
-from schemas.prompts import SUPERVISOR_PROMPT, VER_GENERATOR_PROMPT, JUDGE_PROMPT, HITL_PROMPT
+from schemas.prompts import SUPERVISOR_PROMPT, VER_GENERATOR_PROMPT, JUDGE_PROMPT, HITL_PROMPT, HITL_PROMPT2
 from schemas.role import Role
 from langchain.chat_models import init_chat_model
 from langchain_core.runnables import Runnable
@@ -38,6 +38,7 @@ class HumanInTheLoopAgent(BaseAgent):
         self.state = state
         self.config = config
         self.runnable = self._build_graph(self.state, self.config)
+        self.classification_type = None
 
 
     def __call__(self, agent_name: str, state: CustomState, config: RunnableConfig, is_react_agent: bool = True, model=None, vlm_tokenizer=None, vlm_processor=None, vlm_model=None, classification_type=None):
@@ -68,14 +69,17 @@ class HumanInTheLoopAgent(BaseAgent):
 
         return self.runnable_builder.compile()
 
-    def get_graph(self):
+    def get_graph(self, classification_type=None):
+        self.classification_type = classification_type
         return self.runnable
 
     def compile_agent(self, state: CustomState):
         print('QUEEEEEEEEEEEEEEEN', state["iterator"])
         self.state = state
-        self.prompt = HITL_PROMPT.format(review_text=self.state['review_text'], multimedia_description= self.state["multimedia_description"], ver = self.generated_ver)
-        
+        if self.classification_type=='complaint':
+            self.prompt = HITL_PROMPT.format(review_text=self.state['review_text'], multimedia_description= self.state["multimedia_description"], generated_ver = self.generated_ver)
+        else:
+            self.prompt = HITL_PROMPT2.format(review_text=self.state['review_text'], multimedia_description= self.state["multimedia_description"], generated_ver = self.generated_ver)
         print('JACKKKKKKKKKKKKKKKKKKKKKKK', self.state["iterator"])
         print('JACKKKKKKKKKKKKKKKKKKKKKKK', self.state["current_score"])
         print('JACKKKKKKKKKKKKKKKKKKKKKKK', self.state["last_score"])
@@ -312,7 +316,17 @@ class HumanInTheLoopAgent(BaseAgent):
             self.final_prob = float(np.dot(weights, scores))
             state["current_score"] = self.final_prob
             print('hiiiiiiiiiiiiiiiiiii', self.final_prob, sentiment, context, entailment, clarity, informativeness)
-            if (self.final_prob >= 0.5 or sentiment >= 0.5) or state['iterator'] >= max_retries:
+            prob = None
+            sent = None
+            if self.classification_type == "complaint":
+                prob = 0.6
+                sent = 0.6
+                lower_cat = 0.7
+            else:
+                prob = 0.1
+                sent = 0.1
+                lower_cat = 0.1
+            if (self.final_prob >= prob or sentiment >= sent) or state['iterator'] >= max_retries:
                 print("ACCEPTEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD")
     
                 self.updated_prompt = "Accepted"
@@ -337,14 +351,14 @@ class HumanInTheLoopAgent(BaseAgent):
                 score_names = ['sentiment', 'context', 'entailment', 'clarity', 'informativeness']
 
                 # Get scores lower than 0.8 with their names
-                low_scores = {name: score for name, score in zip(score_names, scores) if score <0.7}
+                low_scores = {name: score for name, score in zip(score_names, scores) if score <lower_cat}
 
                 
-                print("Scores below 0.7:", low_scores)
+                print("Scores below {lower_cat}:", low_scores)
                 
                 
                 # Find all categories with the minimum score
-                lowest_categories = [name for name, score in low_scores.items() if score < 0.7]
+                lowest_categories = [name for name, score in low_scores.items() if score < lower_cat]
                 messages = []
            
                 if 'sentiment' in lowest_categories:

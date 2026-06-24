@@ -94,10 +94,10 @@ class SupervisorAgent(BaseAgent):
      
         # Initialize all agents first
         multimedia_feature_extractor_agent = self.agent_node(MultiMediaFeatureExtractorAgent, "multimedia_feature_extractor_agent", is_react_agent=False, model=None, vlm_tokenizer=self.vlm_tokenizer, vlm_processor=self.vlm_processor, vlm_model=self.vlm_model)
-        ver_generator = self.agent_node(VerGeneratorAgent, "ver_generator_agent", is_react_agent=False, model=None, vlm_tokenizer=self.vlm_tokenizer, vlm_processor=self.vlm_processor, vlm_model=self.vlm_model)
+        ver_generator = self.agent_node(VerGeneratorAgent, "ver_generator_agent", is_react_agent=False, model=None, vlm_tokenizer=self.vlm_tokenizer, vlm_processor=self.vlm_processor, vlm_model=self.vlm_model, classification_type=classification_type)
         judge_agent = self.agent_node(JudgeAgent, "judge_agent", is_react_agent=True, model=self.chat_model, vlm_tokenizer=None, vlm_processor=None, vlm_model=None)
         #hitl_agent = self.agent_node(HumanInTheLoopAgent, "hitl_agent", is_react_agent=False, model=None)
-        hitl_subgraph = HumanInTheLoopAgent().get_graph()
+        hitl_subgraph = HumanInTheLoopAgent().get_graph(classification_type)
         classifier_agent = self.agent_node(ClassifierAgent, "classifier_agent", is_react_agent=True, model=self.chat_model, vlm_tokenizer=None, vlm_processor=None, vlm_model=None, classification_type=classification_type)
         
         # Now build the graph with the initialized agents

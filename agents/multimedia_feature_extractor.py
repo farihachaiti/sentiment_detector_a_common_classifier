@@ -14,7 +14,6 @@ from langchain_core.runnables import Runnable
 from typing import Optional, Dict
 from langchain_core.messages import ToolMessage
 from transformers import AutoProcessor, BitsAndBytesConfig
-from transformers import AutoModelForVision2Seq, LlavaOnevisionForConditionalGeneration, LlavaForConditionalGeneration
 import torch
 from schemas.role import Role
 from peft import LoraConfig, get_peft_model, TaskType

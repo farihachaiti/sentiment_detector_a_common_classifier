@@ -1030,6 +1030,7 @@ class ClassifierAgent(BaseAgent):
                     motivation = "Motivational" if digits[3] == '1' else "Not_Motivational"
                     
                     final_response = f"{humor}, {sarcasm}, {offense}, {motivation}"
+                    print("Classification2: ", final_response)
                 elif not digits or len(digits) < 4:
                     # Fallback to old format if parsing fails
                     print("Classification: ", response_content)
@@ -1043,64 +1044,65 @@ class ClassifierAgent(BaseAgent):
                         motivation = "Motivational" if digits_cat[3] == '1' else "Not_Motivational"
                         
                         final_response = f"{humor}, {sarcasm}, {offense}, {motivation}"
-                elif not digits_cat or len(digits_cat) < 4:
-                    try:
-                        if 'Humorous' in response_content and 'Not_Humorous' not in response_content:
-                            final_response += "Humorous" + ", "
-                        elif 'Not_Humorous' in response_content:
-                            final_response += "Not_Humorous" + ", "
-                        if 'Sarcastic' in response_content and 'Not_Sarcastic' not in response_content:
-                            final_response += "Sarcastic" + ", "
-                        elif 'Not_Sarcastic' in response_content:
-                            final_response += "Not_Sarcastic" + ", "
-                        if 'Offensive' in response_content and 'Not_Offensive' not in response_content:
-                            final_response += "Offensive" + ", "
-                        elif 'Not_Offensive' in response_content:
-                            final_response += "Not_Offensive" + ", "
-                        if 'Motivational' in response_content and 'Not_Motivational' not in response_content:
-                            final_response += "Motivational"
-                        elif 'Not_Motivational' in response_content:
-                            final_response += "Not_Motivational"#
-                        else:
-                            final_response = None
-                    
-                        if final_response is None:
-                            raise ValueError("Classification returned None")
-                        return {
-                            "next_agent": END,
-                            "content": final_response
-                        }
-                    except Exception as e:
-                        print(f"Error in classification: {str(e)}")
-                        self.state["classifierResponse"] = AIMessage(content="Not_Humorous, Not_Sarcastic, Offensive, Motivational")
-                        history = {
-                            "history": {
-                                "prompt": [
-                                    HumanMessage(content=self.prompt),
-                                ],
-                                "name": "classifier_agent",
-                                "role": Role.CLASSIFIER,
-                                "tools": [],
-                                "messages": AIMessage(content="Not_Humorous, Not_Sarcastic, Offensive, Motivational"),
-                            }   
-                        }
+                        print("Classification3: ", final_response)
+                    elif not digits_cat or len(digits_cat) < 4:
+                        try:
+                            if 'Humorous' in response_content and 'Not_Humorous' not in response_content:
+                                final_response += "Humorous" + ", "
+                            elif 'Not_Humorous' in response_content:
+                                final_response += "Not_Humorous" + ", "
+                            if 'Sarcastic' in response_content and 'Not_Sarcastic' not in response_content:
+                                final_response += "Sarcastic" + ", "
+                            elif 'Not_Sarcastic' in response_content:
+                                final_response += "Not_Sarcastic" + ", "
+                            if 'Offensive' in response_content and 'Not_Offensive' not in response_content:
+                                final_response += "Offensive" + ", "
+                            elif 'Not_Offensive' in response_content:
+                                final_response += "Not_Offensive" + ", "
+                            if 'Motivational' in response_content and 'Not_Motivational' not in response_content:
+                                final_response += "Motivational"
+                            elif 'Not_Motivational' in response_content:
+                                final_response += "Not_Motivational"#
+                            else:
+                                final_response = None
+                        
+                            if final_response is None:
+                                raise ValueError("Classification returned None")
+                            return {
+                                "next_agent": END,
+                                "content": final_response
+                            }
+                        except Exception as e:
+                            print(f"Error in classification: {str(e)}")
+                            self.state["classifierResponse"] = AIMessage(content="Not_Humorous, Not_Sarcastic, Offensive, Motivational")
+                            history = {
+                                "history": {
+                                    "prompt": [
+                                        HumanMessage(content=self.prompt),
+                                    ],
+                                    "name": "classifier_agent",
+                                    "role": Role.CLASSIFIER,
+                                    "tools": [],
+                                    "messages": AIMessage(content="Not_Humorous, Not_Sarcastic, Offensive, Motivational"),
+                                }   
+                            }
 
 
-                        super().add_agent_history("classifier_agent", history)
-                        return {
-                            "next_agent": END,
-                            "content": "Not_Humorous, Not_Sarcastic, Offensive, Motivational"
-                        }
+                            super().add_agent_history("classifier_agent", history)
+                            return {
+                                "next_agent": END,
+                                "content": "Not_Humorous, Not_Sarcastic, Offensive, Motivational"
+                            }
                 else:
                     classification = None
                     # Ensure response_content is a string and not None
                     if not isinstance(response_content, str):
                         response_content = str(response_content or "")
-                        
+                    print("Response Content:1", response_content)  
                     try:
                         classification = extract_classification(response_content, "overall_humor")
                         
-                        
+                        print("Classification:2", classification)  # Add this line for debugging
                         # Update state with the classification
                     
                         self.state["classifierResponse"] = AIMessage(content=classification)

@@ -232,14 +232,14 @@ def main():
     y_true = np.array([[int(c) for c in s] for s in df["Overall_Humor"]])
 
 
-    df["Classifier_Response_Overall_Humor_hitl"] = (
-    df["Classifier_Response_Overall_Humor_hitl"]
+    df["Classifier_Response_Overall_humor_robustness_qwen"] = (
+    df["Classifier_Response_Overall_humor_robustness_qwen"]
     .astype(str)
     .str.strip()
     .str.zfill(4)
     )
 
-    y_pred = np.array([[int(c) for c in s] for s in df["Classifier_Response_Overall_Humor_hitl"]])
+    y_pred = np.array([[int(c) for c in s] for s in df["Classifier_Response_Overall_humor_robustness_qwen"]])
     # Truncate reviews longer than 1024 characters to prevent memory issues
     labels = ["Humour", "Sarcasm", "Offense", "Motivation"]
     

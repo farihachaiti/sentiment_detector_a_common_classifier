@@ -37,6 +37,7 @@ class VerGeneratorAgent(BaseAgent):
         self.vlm_model = None      
         self.vlm_tokenizer = None
         self.vlm_processor = None
+        self.classification_type = None
 
 
     def __call__(self, agent_name: str, state: CustomState, config: RunnableConfig, is_react_agent: bool = True, model=None, vlm_tokenizer=None, vlm_processor=None, vlm_model=None, classification_type=None):
@@ -49,16 +50,21 @@ class VerGeneratorAgent(BaseAgent):
         self.vlm_tokenizer = vlm_tokenizer
         self.vlm_processor = vlm_processor
         self.vlm_model = vlm_model
-        
-        
+        self.classification_type = classification_type
+        pm = None
+        if self.classification_type == "complaint":
+            pm = VER_GENERATOR_PROMPT
+        else:
+            pm = VER_GENERATOR_PROMPT3
+
         agent_history = self.state["agents"].get("ver_generator_agent", {}).get("history", {})
         if agent_history:
             print("HUMMMMMMMMMMMMMMMMMMMMAAAAAAAAAAAAAAAANNNNNNNNN1", self.state)
             print("HUMMMMMMMMMMMMMMMMMMMMAAAAAAAAAAAAAAAANNNNNNNNN2", self.state["agents"]["ver_generator_agent"]["history"]["messages"])
-            self.state["agents"]["ver_generator_agent"]["history"]["updated_prompt"] = VER_GENERATOR_PROMPT3.format(text=self.state['review_text'], image=self.state.get("review_images"), video=self.state.get("review_videos")) + "\n\n" + "Your written review: " + self.state["agents"]["ver_generator_agent"]["history"]["messages"].content.strip() + " was not perfect enough. Not changing it, Include important points focusing on the following Important notes:\n\n" + human_response.content.strip() + "\n\n" + "Rewritten review:"
+            self.state["agents"]["ver_generator_agent"]["history"]["updated_prompt"] = pm.format(text=self.state['review_text'], image=self.state.get("review_images"), video=self.state.get("review_videos")) + "\n\n" + "Your written review: " + self.state["agents"]["ver_generator_agent"]["history"]["messages"].content.strip() + " was not perfect enough. Not changing it, Include important points focusing on the following Important notes:\n\n" + human_response.content.strip() + "\n\n" + "Rewritten review:"
             self.prompt = self.state["agents"]["ver_generator_agent"]["history"]["updated_prompt"]
         else:
-            self.prompt = VER_GENERATOR_PROMPT3.format(text=f"{self.state['review_id']}.  " + f"{self.state['review_text']}", image=self.state.get("review_images"), video=self.state.get("review_videos"))  
+            self.prompt = pm.format(text=f"{self.state['review_id']}.  " + f"{self.state['review_text']}", image=self.state.get("review_images"), video=self.state.get("review_videos"))  
 
         # Compile the agent and get the response
         response = self.compile_agent(state)
