@@ -24,7 +24,7 @@ import random
 import uuid
 
 load_dotenv()
-
+device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 def invoke_with_handoff(graph, state, config):
     # --- Ensure last message is a HumanMessage before invoke ---
     if state["messages"]:
@@ -124,7 +124,7 @@ def process_review(review, index, llm, vlm_tokenizer, vlm_processor, vlm_model):
         ) 
         app_result = app("supervisor", initial_state, 
             config={"configurable": {"thread_id": thread_id}}, 
-                        is_react_agent=True, model=llm, vlm_tokenizer=vlm_tokenizer, vlm_processor=vlm_processor, vlm_model=vlm_model, classification_type="complaint")
+                        is_react_agent=True, model=llm, vlm_tokenizer=vlm_tokenizer, vlm_processor=vlm_processor, vlm_model=vlm_model, classification_type="overall_humor")
         # Generate and save graph for the first review only
         #if index == 0:
         try:
@@ -230,7 +230,7 @@ def main():
     
     for encoding in encodings:
         try:
-            df = pd.read_csv("dataset/CESAMARD_dataset.csv", encoding=encoding)[:1000]
+            df = pd.read_csv("dataset/2000_testdata.csv", encoding=encoding)[949:999]
             print(f"Successfully read file with {encoding} encoding")
             break
         except UnicodeDecodeError:
@@ -239,14 +239,11 @@ def main():
     
     if df is None:
         raise ValueError("Failed to read the CSV file with any of the attempted encodings")
-    #df["text"] = df["corrected_text"].apply(clean_text)
+    df["text"] = df["corrected_text"].apply(clean_text)
 
     #df["Utterance_ID"] = df["Sr No."].apply(clean_text)
     #df["Dialogue_ID"] = df["Sr No."].apply(clean_text)
-    #df["review_id"] = df["corrected_text"].apply(clean_text)
-    df["text"] = df["Review"].apply(clean_text)
-
-    df["review_id"] = df["Title"].apply(clean_text)
+    df["review_id"] = df["corrected_text"].apply(clean_text)
     # Truncate reviews longer than 1024 characters to prevent memory issues
     df["text"] = df["text"].str.slice(0, 1024)
     df["review_id"] = df["review_id"].str.slice(0, 512)
@@ -308,8 +305,8 @@ def main():
         return valid_paths   # Return empty list if no valid paths
     
     # Get valid image paths for each row
-    #df["image_paths"] = df["Image_name"].apply(get_valid_image_paths)
-    df["image_paths"] = df["Image_urls"].apply(get_valid_image_paths)
+    df["image_paths"] = df["Image_name"].apply(get_valid_image_paths)
+    #df["image_paths"] = df["Image_urls"].apply(get_valid_image_paths)
     df["video_paths"] = None
     #df.apply(lambda row: get_video_path(df["Dialogue_ID"], df["Utterance_ID"]), axis=1)
     # Filter out rows with no valid images (empty lists)
@@ -340,8 +337,10 @@ def main():
 
     llm = HuggingFacePipeline.from_model_id(
         ##model_id="microsoft/Phi-3-mini-4k-instruct",
-        model_id="mistralai/Mistral-7B-Instruct-v0.2",
+        #model_id="mistralai/Mistral-7B-Instruct-v0.2",
+        #model_id="mistralai/Mixtral-8x7B-Instruct-v0.1",
         #model_id="meta-llama/Llama-3.1-8B-Instruct",
+        model_id="Qwen/Qwen3-8B",
         #model_id="openai/gpt-oss-20b",
         task="text-generation",
         pipeline_kwargs=dict(
@@ -361,10 +360,10 @@ def main():
             "low_cpu_mem_usage": True,
             "device_map": "auto",
             "attn_implementation": "eager",
-            "temperature":0.0,          # Ignored when do_sample=False, but set to default to avoid warnings
-            "top_p":1.0,                # Same — neutral default
-            "top_k":50,
-            "repetition_penalty":1.1,   # Prevents repetitive loops
+            #"temperature":0.0,          # Ignored when do_sample=False, but set to default to avoid warnings
+            #"top_p":1.0,                # Same — neutral default
+            #"top_k":50,
+            #"repetition_penalty":1.1,   # Prevents repetitive loops
         },
     )
     
