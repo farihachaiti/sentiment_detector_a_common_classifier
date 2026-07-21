@@ -323,8 +323,8 @@ class HumanInTheLoopAgent(BaseAgent):
                 sent = 0.6
                 lower_cat = 0.7
             else:
-                prob = 0.1
-                sent = 0.1
+                prob = 0.0
+                sent = 0.0
                 lower_cat = 0.1
             if (self.final_prob >= prob or sentiment >= sent) or state['iterator'] >= max_retries:
                 print("ACCEPTEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD")
@@ -366,11 +366,11 @@ class HumanInTheLoopAgent(BaseAgent):
                 if 'context' in lowest_categories:
                     messages.append("- Maintain the same context as the original text")
                 if 'entailment' in lowest_categories:
-                    messages.append("- Focus on better alignment with the original text and the multimedia description")
+                    messages.append("- Focus on better alignment with the original text and the image/video")
                 if 'clarity' in lowest_categories:
-                    messages.append("- Be more clear and mention every aspect from the original text and the multimedia description")
+                    messages.append("- Be more clear and mention every aspect from the original text and the image/video")
                 if 'informativeness' in lowest_categories:
-                    messages.append("- Elaborate more on the information from the original text and the multimedia description")
+                    messages.append("- Elaborate more on the information from the original text and the image/video")
                 
                 msg = "Important: Please improve the following aspects in your new text:\n"
                 msg += "\n".join(messages)

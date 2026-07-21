@@ -19,6 +19,7 @@ from scripts.functions import download_image, clean_text, safe_is_valid_image
 from langgraph.types import Command
 from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint, HuggingFacePipeline
 from transformers import BitsAndBytesConfig
+from schemas.prompts import OVERALL_HUMOR_CLASSIFIER_PROMPT2
 import torch
 
 load_dotenv()
@@ -355,7 +356,15 @@ def main():
     print("Row index (pandas):", row_index)
     print("Longest text by tokens:", longest_text)
     print("Token length:", longest_tokens)
+    import tiktoken
 
+    encoding = tiktoken.encoding_for_model("gpt-4o")
+
+    prompt = OVERALL_HUMOR_CLASSIFIER_PROMPT2
+
+    token_count = len(tokenizer.encode(prompt))
+
+    print(f"Prompt tokens: {token_count}")
            
 
 
